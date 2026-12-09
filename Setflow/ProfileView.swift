@@ -33,7 +33,7 @@ struct ProfileView: View {
             case .routinesAndExercises:
                 return "This permanently deletes every routine and exercise you've created. This cannot be undone."
             case .everything:
-                return "This erases all Setflow data on this device — history, routines, exercises, programmes, and body metrics — and restarts onboarding. This cannot be undone."
+                return "This erases all LoggedIn data on this device — history, routines, exercises, programmes, and body metrics — and restarts onboarding. This cannot be undone."
             }
         }
 
@@ -204,7 +204,7 @@ struct ProfileView: View {
                 confirmAction = .routinesAndExercises
             }
             Divider().background(Color.primary.opacity(0.07))
-            dangerRow(title: "Erase Everything", subtitle: "Full factory reset of Setflow on this device", isSevere: true) {
+            dangerRow(title: "Erase Everything", subtitle: "Full factory reset of LoggedIn on this device", isSevere: true) {
                 confirmAction = .everything
             }
             .padding(.bottom, 4)

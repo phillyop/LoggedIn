@@ -1,6 +1,73 @@
 import WidgetKit
 import SwiftUI
 
+// MARK: - SETFLOW DESIGN SYSTEM
+
+enum SetflowWidgetStyle {
+
+    // Core palette
+    static let graphite = Color(
+        red: 23.0 / 255.0,
+        green: 26.0 / 255.0,
+        blue: 24.0 / 255.0
+    )
+
+    static let forest = Color(
+        red: 34.0 / 255.0,
+        green: 42.0 / 255.0,
+        blue: 37.0 / 255.0
+    )
+
+    static let sage = Color(
+        red: 135.0 / 255.0,
+        green: 153.0 / 255.0,
+        blue: 133.0 / 255.0
+    )
+
+    static let lime = Color(
+        red: 195.0 / 255.0,
+        green: 214.0 / 255.0,
+        blue: 107.0 / 255.0
+    )
+
+    static let ivory = Color(
+        red: 240.0 / 255.0,
+        green: 240.0 / 255.0,
+        blue: 232.0 / 255.0
+    )
+
+    static let slate = Color(
+        red: 146.0 / 255.0,
+        green: 154.0 / 255.0,
+        blue: 147.0 / 255.0
+    )
+
+    // Background
+    static let background = LinearGradient(
+        colors: [graphite, forest],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    // Typography
+    static let brandFont = Font.system(
+        size: 10,
+        weight: .heavy,
+        design: .rounded
+    )
+
+    static let metricFont = Font.system(
+        size: 43,
+        weight: .bold,
+        design: .rounded
+    )
+
+    static let captionFont = Font.system(
+        size: 10,
+        weight: .medium
+    )
+}
+
 // MARK: - Timeline Entry
 
 struct SetflowEntry: TimelineEntry {
@@ -34,247 +101,408 @@ struct SetflowProvider: TimelineProvider {
     }
 }
 
-// MARK: - Small Widget
+// MARK: - SMALL WIDGET — SETFLOW IDENTITY
 
 struct SmallWidgetView: View {
-    let snapshot: WidgetSnapshot
-    @Environment(\.widgetRenderingMode) private var renderingMode
 
-    private var isFullColor: Bool { renderingMode == .fullColor }
+    let snapshot: WidgetSnapshot
+
+    @Environment(\.widgetRenderingMode)
+    private var renderingMode
+
+    private var isFullColor: Bool {
+        renderingMode == .fullColor
+    }
+
+    private var totalExercises: Int {
+        snapshot.exercises.count
+    }
+
+    private var completedExercises: Int {
+        snapshot.exercises.filter(\.doneToday).count
+    }
+
+    private var progress: Double {
+        guard totalExercises > 0 else { return 0 }
+
+        return Double(completedExercises) /
+               Double(totalExercises)
+    }
+
+    private var progressText: String {
+        "\(completedExercises)/\(totalExercises)"
+    }
 
     var body: some View {
+
         VStack(alignment: .leading, spacing: 0) {
 
-            // Streak row
-            HStack(spacing: 6) {
-                Text("🔥")
-                    .font(.system(size: 18))
-                    .widgetAccentable(!isFullColor)
+            // MARK: Brand Header
 
-                Text(snapshot.streak > 0 ? "\(snapshot.streak)" : "0")
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundColor(isFullColor ? .white : .primary)
+            HStack {
 
-                Text(snapshot.streak == 1 ? "day" : "days")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(isFullColor ? .white.opacity(0.55) : .secondary)
-                    .padding(.top, 3)
+                Text("LOGGEDIN")
+                    .font(SetflowWidgetStyle.brandFont)
+                    .tracking(2)
+                    .foregroundStyle(
+                        isFullColor
+                        ? SetflowWidgetStyle.sage
+                        : .primary
+                    )
+
+                Spacer()
+
+                // Original three-bar brand motif
+                SetflowBarMark()
+                    .frame(width: 15, height: 18)
             }
 
             Spacer(minLength: 8)
 
-            // Exercise pills — up to 3 on small
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(snapshot.exercises.prefix(3), id: \.name) { ex in
-                    HStack(spacing: 6) {
-                        Circle()
-                            .fill(ex.doneToday
-                                  ? (isFullColor ? Color.blue : Color.primary)
-                                  : (isFullColor ? Color.white.opacity(0.18) : Color.secondary.opacity(0.3)))
-                            .frame(width: 7, height: 7)
+            // MARK: Streak Metric
 
-                        Text(ex.name)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundColor(
-                                isFullColor
-                                    ? (ex.doneToday ? .white : .white.opacity(0.55))
-                                    : (ex.doneToday ? .primary : .secondary)
-                            )
-                            .lineLimit(1)
-                    }
+            VStack(alignment: .leading, spacing: -3) {
+
+                Text("YOUR STREAK")
+                    .font(.system(size: 9, weight: .semibold))
+                    .tracking(1.5)
+                    .foregroundStyle(
+                        isFullColor
+                        ? SetflowWidgetStyle.slate
+                        : .secondary
+                    )
+
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+
+                    Text("\(snapshot.streak)")
+                        .font(SetflowWidgetStyle.metricFont)
+                        .foregroundStyle(
+                            isFullColor
+                            ? SetflowWidgetStyle.ivory
+                            : .primary
+                        )
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(1)
+
+                    Text(snapshot.streak == 1 ? "DAY" : "DAYS")
+                        .font(.system(size: 10, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(
+                            isFullColor
+                            ? SetflowWidgetStyle.sage
+                            : .secondary
+                        )
                 }
             }
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 10)
 
-            // Footer
-            Text(footerText)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundColor(isFullColor ? .blue.opacity(0.85) : .secondary)
-                .widgetAccentable(!isFullColor)
+            // MARK: Daily Progress
+
+            VStack(alignment: .leading, spacing: 7) {
+
+                HStack {
+
+                    Text("TODAY")
+                        .font(.system(size: 9, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(
+                            isFullColor
+                            ? SetflowWidgetStyle.slate
+                            : .secondary
+                        )
+
+                    Spacer()
+
+                    Text(progressText)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(
+                            isFullColor
+                            ? SetflowWidgetStyle.lime
+                            : .primary
+                        )
+                        .widgetAccentable()
+                }
+
+                GeometryReader { geometry in
+
+                    ZStack(alignment: .leading) {
+
+                        Capsule()
+                            .fill(
+                                isFullColor
+                                ? Color.white.opacity(0.12)
+                                : Color.secondary.opacity(0.2)
+                            )
+
+                        Capsule()
+                            .fill(
+                                isFullColor
+                                ? SetflowWidgetStyle.lime
+                                : Color.primary
+                            )
+                            .frame(
+                                width: geometry.size.width * progress
+                            )
+                    }
+                }
+                .frame(height: 5)
+                .widgetAccentable()
+            }
+
+            Spacer(minLength: 9)
+
+            // MARK: Footer
+
+            HStack(spacing: 5) {
+
+                Circle()
+                    .fill(
+                        completedExercises == totalExercises &&
+                        totalExercises > 0
+                        ? SetflowWidgetStyle.lime
+                        : SetflowWidgetStyle.sage
+                    )
+                    .frame(width: 5, height: 5)
+                    .widgetAccentable()
+
+                Text(footerText)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(
+                        isFullColor
+                        ? SetflowWidgetStyle.slate
+                        : .secondary
+                    )
+                    .lineLimit(1)
+
+                Spacer(minLength: 0)
+            }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(15)
+        .frame(
+            maxWidth: .infinity,
+            maxHeight: .infinity,
+            alignment: .leading
+        )
         .containerBackground(for: .widget) {
+
             if isFullColor {
-                Color.black
+                SetflowWidgetStyle.background
             } else {
-                // Let the system render the tinted/clear background — an empty
-                // container background tells WidgetKit not to force black.
                 Color.clear
             }
         }
     }
 
     private var footerText: String {
-        let total = snapshot.exercises.count
-        let done = snapshot.exercises.filter(\.doneToday).count
-        if done == 0 { return "Start today" }
-        if done == total { return "All done today 🎉" }
-        return "\(done)/\(total) done today"
+
+        guard totalExercises > 0 else {
+            return "Add your exercises"
+        }
+
+        if completedExercises == totalExercises {
+            return "Daily target complete"
+        }
+
+        if completedExercises == 0 {
+            return "Ready when you are"
+        }
+
+        return "Keep the momentum"
     }
 }
-
-// MARK: - Medium Widget
+// MARK: - Medium Widget — Daily Training Overview
 
 struct MediumWidgetView: View {
     let snapshot: WidgetSnapshot
+
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var isFullColor: Bool { renderingMode == .fullColor }
+    private var total: Int { snapshot.exercises.count }
+    private var done: Int { snapshot.exercises.filter(\.doneToday).count }
+    private var progress: Double {
+        guard total > 0 else { return 0 }
+        return Double(done) / Double(total)
+    }
 
     var body: some View {
         HStack(spacing: 0) {
+            // Streak and daily completion
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 6) {
+                    SetflowBarMark()
+                        .frame(width: 15, height: 17)
 
-            // Left column — streak + progress ring
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Setflow")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(isFullColor ? .white.opacity(0.4) : .secondary)
-                    .textCase(.uppercase)
-                    .tracking(1)
+                    Text("LOGGEDIN")
+                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                        .tracking(1.8)
+                        .foregroundStyle(isFullColor ? SetflowWidgetStyle.sage : .secondary)
+                }
 
-                Spacer()
+                Spacer(minLength: 8)
 
-                ZStack {
-                    Circle()
-                        .stroke(isFullColor ? Color.white.opacity(0.1) : Color.secondary.opacity(0.2), lineWidth: 8)
+                Text("\(snapshot.streak)")
+                    .font(.system(size: 43, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(isFullColor ? SetflowWidgetStyle.ivory : .primary)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
 
-                    Circle()
-                        .trim(from: 0, to: ringProgress)
-                        .stroke(
-                            isFullColor ? Color.blue : Color.primary,
-                            style: StrokeStyle(lineWidth: 8, lineCap: .round)
-                        )
-                        .rotationEffect(.degrees(-90))
-                        .animation(.easeOut(duration: 0.4), value: ringProgress)
-                        .widgetAccentable(!isFullColor)
+                Text("DAY STREAK")
+                    .font(.system(size: 9, weight: .bold))
+                    .tracking(1.2)
+                    .foregroundStyle(isFullColor ? SetflowWidgetStyle.sage : .secondary)
 
-                    VStack(spacing: 1) {
-                        Text("\(snapshot.streak)")
-                            .font(.system(size: 22, weight: .bold, design: .rounded))
-                            .foregroundColor(isFullColor ? .white : .primary)
-                        Text("streak")
-                            .font(.system(size: 9, weight: .medium))
-                            .foregroundColor(isFullColor ? .white.opacity(0.5) : .secondary)
+                Spacer(minLength: 9)
+
+                HStack(spacing: 5) {
+                    Text("\(done)/\(total)")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(isFullColor ? SetflowWidgetStyle.lime : .primary)
+                        .widgetAccentable()
+
+                    Text("TODAY")
+                        .font(.system(size: 9, weight: .semibold))
+                        .tracking(0.8)
+                        .foregroundStyle(isFullColor ? SetflowWidgetStyle.slate : .secondary)
+                }
+
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(isFullColor ? Color.white.opacity(0.13) : Color.secondary.opacity(0.2))
+
+                        Capsule()
+                            .fill(isFullColor ? SetflowWidgetStyle.lime : Color.primary)
+                            .frame(width: geometry.size.width * progress)
                     }
                 }
-                .frame(width: 74, height: 74)
-
-                Spacer()
-
-                Text(footerText)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(isFullColor ? .blue.opacity(0.9) : .secondary)
-                    .lineLimit(1)
-                    .widgetAccentable(!isFullColor)
+                .frame(height: 5)
+                .padding(.top, 5)
+                .widgetAccentable()
             }
-            .frame(width: 90)
-            .padding(.leading, 14)
-            .padding(.vertical, 14)
+            .frame(width: 112, alignment: .leading)
+            .padding(.leading, 15)
+            .padding(.vertical, 13)
 
-            // Divider
             Rectangle()
-                .fill(isFullColor ? Color.white.opacity(0.07) : Color.secondary.opacity(0.15))
+                .fill(isFullColor ? Color.white.opacity(0.12) : Color.secondary.opacity(0.18))
                 .frame(width: 1)
                 .padding(.vertical, 14)
+                .padding(.horizontal, 12)
 
-            // Right column — exercise list
+            // Exercise checklist
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(snapshot.exercises.prefix(4).enumerated()), id: \.element.name) { index, ex in
-                    ExerciseRowView(exercise: ex)
+                HStack {
+                    Text("TODAY'S PLAN")
+                        .font(.system(size: 9, weight: .bold))
+                        .tracking(1.2)
+                        .foregroundStyle(isFullColor ? SetflowWidgetStyle.slate : .secondary)
 
-                    if index < min(snapshot.exercises.count, 4) - 1 {
-                        Divider()
-                            .background(isFullColor ? Color.white.opacity(0.06) : Color.secondary.opacity(0.15))
-                    }
+                    Spacer()
+
+                    Text(total == 0 ? "—" : "\(Int(progress * 100))%")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(isFullColor ? SetflowWidgetStyle.lime : .primary)
+                        .widgetAccentable()
                 }
+                .padding(.bottom, 5)
 
                 if snapshot.exercises.isEmpty {
                     Spacer()
-                    Text("Open Setflow to add exercises")
-                        .font(.system(size: 11))
-                        .foregroundColor(isFullColor ? .white.opacity(0.4) : .secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal)
+                    Text("Add exercises in LoggedIn to build today's plan.")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(isFullColor ? SetflowWidgetStyle.slate : .secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer()
+                } else {
+                    ForEach(Array(snapshot.exercises.prefix(4).enumerated()), id: \.offset) { index, exercise in
+                        MediumExerciseRow(exercise: exercise, isFullColor: isFullColor)
+
+                        if index < min(snapshot.exercises.count, 4) - 1 {
+                            Rectangle()
+                                .fill(isFullColor ? Color.white.opacity(0.08) : Color.secondary.opacity(0.15))
+                                .frame(height: 1)
+                        }
+                    }
+                    Spacer(minLength: 0)
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            .padding(.trailing, 14)
+            .padding(.vertical, 13)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .containerBackground(for: .widget) {
             if isFullColor {
-                Color.black
+                SetflowWidgetStyle.background
             } else {
                 Color.clear
             }
         }
     }
+}
 
-    private var ringProgress: Double {
-        let total = snapshot.exercises.count
-        guard total > 0 else { return 0 }
-        let done = snapshot.exercises.filter(\.doneToday).count
-        return Double(done) / Double(total)
-    }
+// MARK: - Shared Setflow Three-Bar Motif
 
-    private var footerText: String {
-        let done = snapshot.exercises.filter(\.doneToday).count
-        let total = snapshot.exercises.count
-        if done == total && total > 0 { return "All done! 🎉" }
-        return "\(done)/\(total) today"
+struct SetflowBarMark: View {
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            Capsule().fill(SetflowWidgetStyle.lime).frame(width: 3, height: 7)
+            Capsule().fill(SetflowWidgetStyle.lime.opacity(0.75)).frame(width: 3, height: 12)
+            Capsule().fill(SetflowWidgetStyle.lime.opacity(0.48)).frame(width: 3, height: 17)
+        }
+        .widgetAccentable()
     }
 }
 
-// MARK: - Exercise Row (medium widget)
+// MARK: - Medium Exercise Row
 
-struct ExerciseRowView: View {
+struct MediumExerciseRow: View {
     let exercise: WidgetSnapshot.ExerciseRow
-    @Environment(\.widgetRenderingMode) private var renderingMode
-
-    private var isFullColor: Bool { renderingMode == .fullColor }
+    let isFullColor: Bool
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             ZStack {
-                RoundedRectangle(cornerRadius: 7)
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .fill(
                         exercise.doneToday
-                            ? (isFullColor ? Color.blue.opacity(0.25) : Color.primary.opacity(0.18))
-                            : (isFullColor ? Color.white.opacity(0.07) : Color.secondary.opacity(0.12))
+                        ? (isFullColor ? SetflowWidgetStyle.lime.opacity(0.18) : Color.primary.opacity(0.12))
+                        : (isFullColor ? Color.white.opacity(0.07) : Color.secondary.opacity(0.10))
                     )
-                    .frame(width: 28, height: 28)
 
-                Image(systemName: exercise.doneToday ? "checkmark" : "figure.strengthtraining.traditional")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(
-                        isFullColor
-                            ? (exercise.doneToday ? .blue : .white.opacity(0.5))
-                            : (exercise.doneToday ? .primary : .secondary)
+                Image(systemName: exercise.doneToday ? "checkmark" : "plus")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(
+                        exercise.doneToday
+                        ? (isFullColor ? SetflowWidgetStyle.lime : Color.primary)
+                        : (isFullColor ? SetflowWidgetStyle.slate : Color.secondary)
                     )
             }
-            .widgetAccentable(!isFullColor)
+            .frame(width: 23, height: 23)
+            .widgetAccentable()
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(exercise.name)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(
                         isFullColor
-                            ? (exercise.doneToday ? .white : .white.opacity(0.7))
-                            : (exercise.doneToday ? .primary : .primary.opacity(0.7))
+                        ? (exercise.doneToday ? SetflowWidgetStyle.ivory : SetflowWidgetStyle.ivory.opacity(0.78))
+                        : (exercise.doneToday ? Color.primary : Color.primary.opacity(0.78))
                     )
                     .lineLimit(1)
 
-                Text("\(exercise.sets) sets × \(exercise.reps) reps")
-                    .font(.system(size: 10))
-                    .foregroundColor(isFullColor ? .white.opacity(0.35) : .secondary)
+                Text("\(exercise.sets) sets  ·  \(exercise.reps) reps")
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(isFullColor ? SetflowWidgetStyle.slate : .secondary)
+                    .lineLimit(1)
             }
 
-            Spacer()
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 5)
     }
 }
 
@@ -287,7 +515,7 @@ struct SetflowWidget: Widget {
         StaticConfiguration(kind: kind, provider: SetflowProvider()) { entry in
             SetflowWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("Setflow")
+        .configurationDisplayName("LoggedIn")
         .description("Your streak and today's exercises.")
         .supportedFamilies([
             .systemSmall, .systemMedium,
@@ -320,9 +548,7 @@ struct SetflowWidgetEntryView: View {
     }
 }
 
-// MARK: - Lock Screen — Circular (streak fire count)
-// iOS forces tinted/monochrome rendering here — no custom colors are honoured,
-// so we lean entirely on widgetAccentable() and let the system theme it.
+// MARK: - Lock Screen — Circular
 
 struct LockScreenCircularView: View {
     let snapshot: WidgetSnapshot
@@ -331,74 +557,97 @@ struct LockScreenCircularView: View {
         ZStack {
             AccessoryWidgetBackground()
 
-            VStack(spacing: 1) {
-                Image(systemName: "flame.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .widgetAccentable()
+            VStack(spacing: 2) {
+                SetflowBarMark()
+                    .frame(width: 16, height: 15)
 
                 Text("\(snapshot.streak)")
                     .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .monospacedDigit()
                     .minimumScaleFactor(0.7)
+                    .lineLimit(1)
             }
         }
         .containerBackground(.clear, for: .widget)
     }
 }
 
-// MARK: - Lock Screen — Rectangular (streak + today's progress)
+// MARK: - Lock Screen — Rectangular
 
 struct LockScreenRectangularView: View {
     let snapshot: WidgetSnapshot
 
     private var total: Int { snapshot.exercises.count }
     private var done: Int { snapshot.exercises.filter(\.doneToday).count }
+    private var progress: Double {
+        guard total > 0 else { return 0 }
+        return Double(done) / Double(total)
+    }
 
     var body: some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 3) {
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .widgetAccentable()
-                    Text("\(snapshot.streak) day\(snapshot.streak == 1 ? "" : "s")")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 5) {
+                SetflowBarMark()
+                    .frame(width: 12, height: 12)
 
-                Text(progressText)
-                    .font(.system(size: 11, weight: .medium))
-                    .opacity(0.75)
-                    .lineLimit(1)
+                Text("LOGGEDIN")
+                    .font(.system(size: 9, weight: .heavy))
+                    .tracking(1.3)
+
+                Spacer(minLength: 4)
+
+                Text("\(snapshot.streak)D")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .widgetAccentable()
             }
-            Spacer(minLength: 0)
+
+            HStack(spacing: 5) {
+                Text(total == 0 ? "No plan yet" : "\(done) OF \(total) COMPLETE")
+                    .font(.system(size: 9, weight: .semibold))
+                    .tracking(0.5)
+                    .lineLimit(1)
+
+                Spacer(minLength: 0)
+
+                Text(total > 0 ? "\(Int(progress * 100))%" : "—")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .widgetAccentable()
+            }
+            .opacity(0.85)
+
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.2))
+                    Capsule()
+                        .fill(Color.primary)
+                        .frame(width: geometry.size.width * progress)
+                        .widgetAccentable()
+                }
+            }
+            .frame(height: 4)
         }
         .containerBackground(.clear, for: .widget)
     }
-
-    private var progressText: String {
-        guard total > 0 else { return "Open Setflow to add exercises" }
-        if done == 0 { return "Start today" }
-        if done == total { return "All done today 🎉" }
-        return "\(done)/\(total) done today"
-    }
 }
 
-// MARK: - Lock Screen — Inline (single line next to the clock)
+// MARK: - Lock Screen — Inline
 
 struct LockScreenInlineView: View {
     let snapshot: WidgetSnapshot
 
     var body: some View {
         let total = snapshot.exercises.count
-        let done  = snapshot.exercises.filter(\.doneToday).count
+        let done = snapshot.exercises.filter(\.doneToday).count
 
         Label {
-            if total > 0 && done < total {
+            if total > 0 {
                 Text("\(snapshot.streak)d streak · \(done)/\(total) today")
             } else {
-                Text("\(snapshot.streak) day streak")
+                Text("\(snapshot.streak)d LoggedIn streak")
             }
         } icon: {
-            Image(systemName: "flame.fill")
+            Image(systemName: "figure.strengthtraining.traditional")
         }
         .containerBackground(.clear, for: .widget)
     }

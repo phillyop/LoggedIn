@@ -426,6 +426,7 @@ final class WorkoutViewModel {
 
         timerTask?.cancel()
         timerTask = nil
+        writeWatchState()
     }
 
     /// Sessions started today that ended early and have at least one exercise
@@ -483,6 +484,7 @@ final class WorkoutViewModel {
         context.delete(session)
         saveContext()
         fetchSessionHistory()
+        writeWatchState()
     }
 
     /// The routine behind the most recent fully completed session, if that
@@ -611,6 +613,7 @@ final class WorkoutViewModel {
         currentSetLogs        = []
         isResting             = false
         restCountdown         = 0
+        writeWatchState()
     }
 
     private func recordExerciseResult(_ ex: RoutineExercise, logs: [SetLog]) {
@@ -725,7 +728,7 @@ final class WorkoutViewModel {
         pendingSetLog        = nil
         isFinishingLastSet   = false
         sessionResults       = []
-        WatchDataWriter.clear()
+        WatchConnectivityManager.shared.clearSession()
     }
 
     func clearSessionSummary() {
@@ -744,6 +747,8 @@ final class WorkoutViewModel {
         } else if let ex = selectedExercise {
             startLiveActivity(name: ex.name, set: currentSet, totalSets: ex.sets, seconds: seconds)
         }
+
+        writeWatchState()
 
         timerTask?.cancel()
         timerTask = Task { [weak self] in
@@ -785,6 +790,7 @@ final class WorkoutViewModel {
 
     func togglePause() {
         isPaused.toggle()
+        writeWatchState()
     }
 
     // MARK: - Legacy single-exercise mode
@@ -1213,13 +1219,19 @@ final class WorkoutViewModel {
             currentSet:      currentSet,
             totalSets:       currentRoutineExercise?.sets ?? 0,
             isResting:       isResting,
+            isPaused:        isPaused,
             restCountdown:   restCountdown,
+            // The Watch counts down locally from this end time, so we only
+            // need to send when something changes — not every second.
+            restEndsAt:      (isResting && !isPaused)
+                                ? Date().addingTimeInterval(TimeInterval(restCountdown))
+                                : nil,
             totalRestSeconds: currentRoutineExercise?.restSeconds ?? 0,
             exerciseIndex:   currentExerciseIndex,
             totalExercises:  sessionExercises.count,
             updatedAt:       Date()
         )
-        WatchDataWriter.write(state)
+        WatchConnectivityManager.shared.send(state)
     }
 
     // MARK: - Siri Commands
@@ -1271,7 +1283,7 @@ final class WorkoutViewModel {
         do {
             try context.save()
         } catch {
-            print("[Setflow] context.save() failed: \(error)")
+            print("[LoggedIn] context.save() failed: \(error)")
         }
     }
 
@@ -1330,7 +1342,7 @@ final class WorkoutViewModel {
         trainingSchedule.save()
 
         UserDefaults.standard.removeObject(forKey: "hasCompletedOnboarding")
-        WatchDataWriter.clear()
+        WatchConnectivityManager.shared.clearSession()
         writeWidgetSnapshot()
     }
 

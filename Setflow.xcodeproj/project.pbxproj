@@ -648,7 +648,7 @@
 				DEVELOPMENT_TEAM = D8F3R7HMD3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SetflowWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = SetflowWidget;
+				INFOPLIST_KEY_CFBundleDisplayName = LoggedInWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -679,7 +679,7 @@
 				DEVELOPMENT_TEAM = D8F3R7HMD3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = SetflowWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = SetflowWidget;
+				INFOPLIST_KEY_CFBundleDisplayName = LoggedInWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -710,7 +710,7 @@
 				DEVELOPMENT_TEAM = D8F3R7HMD3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = SetflowWatch;
+				INFOPLIST_KEY_CFBundleDisplayName = LoggedInWatch;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.theoatuah.Setflow;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -744,7 +744,7 @@
 				DEVELOPMENT_TEAM = D8F3R7HMD3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = SetflowWatch;
+				INFOPLIST_KEY_CFBundleDisplayName = LoggedInWatch;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.theoatuah.Setflow;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -992,7 +992,7 @@
 				DEVELOPMENT_TEAM = D8F3R7HMD3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Setflow;
+				INFOPLIST_KEY_CFBundleDisplayName = LoggedIn;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Setflow reads your health data to provide insights.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Setflow saves your workouts to Apple Health so they appear in your Activity rings and Fitness app.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -1011,6 +1011,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.theoatuah.Setflow;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -1033,7 +1034,7 @@
 				DEVELOPMENT_TEAM = D8F3R7HMD3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Setflow;
+				INFOPLIST_KEY_CFBundleDisplayName = LoggedIn;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Setflow reads your health data to provide insights.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Setflow saves your workouts to Apple Health so they appear in your Activity rings and Fitness app.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -1052,6 +1053,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.theoatuah.Setflow;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;

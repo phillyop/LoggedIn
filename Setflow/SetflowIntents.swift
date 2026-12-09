@@ -53,7 +53,7 @@ struct SetflowShortcuts: AppShortcutsProvider {
 
 struct StartRoutineIntent: AppIntent {
     static var title: LocalizedStringResource = "Start Routine"
-    static var description = IntentDescription("Start a Setflow workout routine by name.")
+    static var description = IntentDescription("Start a LoggedIn workout routine by name.")
     static var openAppWhenRun: Bool = true
 
     @Parameter(title: "Routine Name", description: "The name of the routine to start")
@@ -69,7 +69,7 @@ struct StartRoutineIntent: AppIntent {
 
 struct PauseRestIntent: AppIntent {
     static var title: LocalizedStringResource = "Pause Rest"
-    static var description = IntentDescription("Pause or resume the rest timer in Setflow.")
+    static var description = IntentDescription("Pause or resume the rest timer in LoggedIn.")
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -95,7 +95,7 @@ struct SkipRestIntent: AppIntent {
 
 struct CompleteSetIntent: AppIntent {
     static var title: LocalizedStringResource = "Complete Set"
-    static var description = IntentDescription("Mark the current set as complete in Setflow.")
+    static var description = IntentDescription("Mark the current set as complete in LoggedIn.")
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -108,7 +108,7 @@ struct CompleteSetIntent: AppIntent {
 
 struct EndWorkoutIntent: AppIntent {
     static var title: LocalizedStringResource = "End Workout"
-    static var description = IntentDescription("End the current Setflow workout and save progress.")
+    static var description = IntentDescription("End the current LoggedIn workout and save progress.")
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {

@@ -233,7 +233,7 @@ private struct WelcomePage: View {
                 .opacity(appeared ? 1 : 0)
 
                 VStack(spacing: 10) {
-                    Text("Setflow")
+                    Text("LoggedIn")
                         .font(.largeTitle.bold())
                         .foregroundColor(.white)
 

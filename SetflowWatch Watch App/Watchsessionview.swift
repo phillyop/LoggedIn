@@ -3,9 +3,17 @@ import SwiftUI
 struct WatchSessionView: View {
     let state: WatchSessionState
 
-    var restProgress: Double {
+    /// Seconds left in the rest at `date`. While running, counts down locally
+    /// from the end time the phone sent; while paused, shows the frozen value.
+    private func remainingSeconds(at date: Date) -> Int {
+        if state.isPaused { return state.restCountdown }
+        guard let end = state.restEndsAt else { return state.restCountdown }
+        return max(0, Int(end.timeIntervalSince(date).rounded(.up)))
+    }
+
+    private func restProgress(for seconds: Int) -> Double {
         guard state.totalRestSeconds > 0 else { return 0 }
-        return Double(state.restCountdown) / Double(state.totalRestSeconds)
+        return min(1, Double(seconds) / Double(state.totalRestSeconds))
     }
 
     var body: some View {
@@ -58,28 +66,33 @@ struct WatchSessionView: View {
     // MARK: Resting
 
     private var restView: some View {
-        ZStack {
-            Circle()
-                .stroke(Color.white.opacity(0.12), lineWidth: 6)
-            Circle()
-                .trim(from: 0, to: restProgress)
-                .stroke(Color.orange, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1), value: restProgress)
+        TimelineView(.periodic(from: .now, by: 1.0)) { context in
+            let seconds  = remainingSeconds(at: context.date)
+            let progress = restProgress(for: seconds)
 
-            VStack(spacing: 2) {
-                Text("\(state.restCountdown)")
-                    .font(.system(size: 28, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(.orange)
-                    .contentTransition(.numericText())
-                    .animation(.easeInOut(duration: 0.25), value: state.restCountdown)
-                Text("REST")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(.white.opacity(0.5))
-                    .tracking(1)
+            ZStack {
+                Circle()
+                    .stroke(Color.white.opacity(0.12), lineWidth: 6)
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(Color.orange, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 1), value: progress)
+
+                VStack(spacing: 2) {
+                    Text("\(seconds)")
+                        .font(.system(size: 28, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(.orange)
+                        .contentTransition(.numericText())
+                        .animation(.easeInOut(duration: 0.25), value: seconds)
+                    Text(state.isPaused ? "PAUSED" : "REST")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(.white.opacity(0.5))
+                        .tracking(1)
+                }
             }
+            .padding(12)
         }
-        .padding(12)
     }
 }

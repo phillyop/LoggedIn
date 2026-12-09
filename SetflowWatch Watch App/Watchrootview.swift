@@ -1,24 +1,17 @@
 import SwiftUI
 
 struct WatchRootView: View {
-    @State private var state: WatchSessionState? = nil
-    @State private var timer: Timer? = nil
+    // Pushed from the iPhone over WatchConnectivity — no polling timer.
+    @ObservedObject private var connectivity = WatchConnectivityManager.shared
 
     var body: some View {
         Group {
-            if let state, state.isActive {
+            if let state = connectivity.state, state.isActive {
                 WatchSessionView(state: state)
             } else {
                 WatchIdleView()
             }
         }
-        .onAppear {
-            timer?.invalidate()
-            timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
-                state = WatchDataReader.load()
-            }
-        }
-        .onDisappear { timer?.invalidate() }
     }
 }
 

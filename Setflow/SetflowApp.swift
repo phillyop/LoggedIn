@@ -11,6 +11,7 @@ struct SetFlowApp: App {
         NotificationManager.shared.requestPermission()
         NotificationRouter.shared.register()
         HealthKitManager.shared.requestAuthorisation()
+        WatchConnectivityManager.shared.activate()
         SetflowShortcuts.updateAppShortcutParameters()
         container = Self.makeContainer()
     }
