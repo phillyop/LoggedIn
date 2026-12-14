@@ -45,7 +45,7 @@ nonisolated struct WatchSessionState: Codable {
     }
 }
 
-nonisolated final class WatchConnectivityManager: NSObject, ObservableObject, WCSessionDelegate, @unchecked Sendable {
+@MainActor final class WatchConnectivityManager: NSObject, ObservableObject, WCSessionDelegate {
 
     static let shared = WatchConnectivityManager()
 

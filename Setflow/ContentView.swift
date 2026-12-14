@@ -35,7 +35,7 @@ private struct AppRootView: View {
     @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
     @State private var selectedTab: AppTab = .home
 
-    enum AppTab { case home, progress, history, profile }
+    enum AppTab { case home, explore, progress, profile }
 
     var body: some View {
         ZStack {
@@ -45,16 +45,16 @@ private struct AppRootView: View {
                     .tabItem { Label("Home",     systemImage: "house.fill") }
                     .tag(AppTab.home)
 
+                ExploreView(vm: vm)
+                    .tabItem { Label("Explore", systemImage: "safari") }
+                    .tag(AppTab.explore)
+
                 ProgressTabView(vm: vm)
                     .tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }
                     .tag(AppTab.progress)
 
-                NavigationStack { HistoryView(vm: vm) }
-                    .tabItem { Label("History",  systemImage: "clock.arrow.circlepath") }
-                    .tag(AppTab.history)
-
                 ProfileView(vm: vm)
-                    .tabItem { Label("Profile",  systemImage: "person.fill") }
+                    .tabItem { Label("You",  systemImage: "person.fill") }
                     .tag(AppTab.profile)
             }
             .tint(.setflowAccent)

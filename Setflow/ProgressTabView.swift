@@ -6,6 +6,7 @@ struct ProgressTabView: View {
 
     enum ProgressSegment: String, CaseIterable {
         case overview  = "Overview"
+        case history   = "History"
         case exercises = "Exercises"
     }
 
@@ -24,6 +25,7 @@ struct ProgressTabView: View {
                     // Content
                     switch selectedSegment {
                     case .overview:  StatsContent(vm: vm)
+                    case .history:   HistoryView(vm: vm)
                     case .exercises: ExercisesContent(vm: vm)
                     }
                 }

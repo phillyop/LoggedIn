@@ -1,6 +1,26 @@
 import SwiftUI
 
 struct ExerciseListUI: View {
+    // MARK: - Home Greeting
+
+    private var greeting: String {
+        let hour = Calendar.current.component(.hour, from: Date())
+
+        switch hour {
+        case 5..<12:
+            return "Good morning"
+        case 12..<17:
+            return "Good afternoon"
+        case 17..<22:
+            return "Good evening"
+        default:
+            return "Welcome back"
+        }
+    }
+
+    private var headlinePrompt: String {
+        "Ready to move?"
+    }
     var vm: WorkoutViewModel
     @State private var selectedTab: HomeTab = .routines
     @State private var showingRoutineEditor = false
@@ -41,29 +61,10 @@ struct ExerciseListUI: View {
                         .padding(.top, 16)
                         .appearStagger(index: 2, visible: hasAppeared)
 
-                    if !vm.resumableSessionsToday.isEmpty {
-                        resumeStrip
-                            .padding(.horizontal)
-                            .padding(.top, 12)
-                            .appearStagger(index: 3, visible: hasAppeared)
-                    }
-
-                    if vm.activeProgramme == nil && !vm.todaysScheduledExercises.isEmpty {
-                        todaysPlanCard
-                            .padding(.horizontal)
-                            .padding(.top, 12)
-                            .appearStagger(index: 4, visible: hasAppeared)
-                    }
-
-                    if vm.resumableSessionsToday.isEmpty,
-                       vm.activeProgramme == nil,
-                       vm.todaysScheduledExercises.isEmpty,
-                       let repeatRoutine = vm.lastCompletedRoutine {
-                        repeatLastWorkoutCard(routine: repeatRoutine)
-                            .padding(.horizontal)
-                            .padding(.top, 12)
-                            .appearStagger(index: 5, visible: hasAppeared)
-                    }
+                    featuredWorkoutSection
+                        .padding(.horizontal)
+                        .padding(.top, 16)
+                        .appearStagger(index: 3, visible: hasAppeared)
 
                     weeklyStreak
                         .padding(.horizontal)
@@ -114,45 +115,276 @@ struct ExerciseListUI: View {
         .undoToast(undoAction)
     }
 
-    // MARK: - Header
+    // MARK: - LoggedIn Home Header
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(greeting)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundColor(.setflowAccent)
 
-                Text(headlinePrompt)
-                    .font(.title.bold())
-                    .foregroundColor(.primary)
+        VStack(alignment: .leading, spacing: 8) {
+
+            HStack {
+
+                VStack(alignment: .leading, spacing: 5) {
+
+                    Text(greeting)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(LoggedInColors.accent)
+
+                    Text(headlinePrompt)
+                        .font(.system(size: 29, weight: .bold))
+                        .foregroundStyle(LoggedInSurface.primaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer()
+
+                Image(systemName: "figure.run")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(LoggedInColors.accent)
+                    .frame(width: 46, height: 46)
+                    .background(
+                        LoggedInColors.accent.opacity(0.12),
+                        in: Circle()
+                    )
+            }
+
+            Text(Date.now.formatted(
+                .dateTime.weekday(.wide).month(.wide).day()
+            ))
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(LoggedInSurface.secondaryText)
+        }
+        .padding(.vertical, 8)
+    }
+
+    // MARK: - Featured Workout
+
+    @ViewBuilder
+    private var featuredWorkoutSection: some View {
+
+        if !vm.resumableSessionsToday.isEmpty {
+
+            resumeStrip
+
+        } else if let programme = vm.activeProgramme,
+                  let today = programme.todayProgrammeDay() {
+
+            if today.isRestDay {
+
+                restDayCard(programmeName: programme.name)
+
+            } else if let routine = vm.routines.first(
+                where: { $0.id == today.routineID }
+            ) {
+
+                featuredRoutineCard(
+                    routine: routine,
+                    eyebrow: "TODAY'S PROGRAMME",
+                    actionTitle: "Start Workout"
+                )
+
+            } else {
+
+                emptyWorkoutCard(
+                    title: "Your workout awaits",
+                    subtitle: "Today's programme workout is currently unavailable."
+                )
+            }
+
+        } else if !vm.todaysScheduledExercises.isEmpty {
+
+            todaysPlanCard
+
+        } else if let routine = vm.lastCompletedRoutine {
+
+            repeatLastWorkoutCard(routine: routine)
+
+        } else if let routine = vm.routines.sorted(by: { $0.sortOrder < $1.sortOrder }).first {
+
+            featuredRoutineCard(
+                routine: routine,
+                eyebrow: "READY WHEN YOU ARE",
+                actionTitle: "Start Workout"
+            )
+
+        } else {
+
+            emptyWorkoutCard(
+                title: "Ready to get started?",
+                subtitle: "Create your first routine and begin building momentum."
+            )
+        }
+    }
+
+    private func featuredRoutineCard(
+        routine: WorkoutRoutine,
+        eyebrow: String,
+        actionTitle: String
+    ) -> some View {
+
+        VStack(alignment: .leading, spacing: 18) {
+
+            HStack {
+                Text(eyebrow)
+                    .font(.caption.weight(.bold))
+                    .tracking(1.5)
+                    .foregroundStyle(LoggedInColors.lime)
+
+                Spacer()
+
+                Image(systemName: "figure.strengthtraining.traditional")
+                    .font(.title2)
+                    .foregroundStyle(LoggedInColors.lime)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+
+                Text(routine.name)
+                    .font(.system(size: 27, weight: .bold))
+                    .foregroundStyle(.white)
+
+                Text("\(routine.estimatedMinutes) min · \(routine.exerciseCount) exercises · \(equipmentSummary(for: routine))")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
+
+            Button {
+                Haptics.light()
+                vm.startSession(routine: routine)
+            } label: {
+
+                HStack(spacing: 10) {
+                    Image(systemName: "play.fill")
+
+                    Text(actionTitle)
+                        .fontWeight(.bold)
+                }
+                .font(.headline)
+                .foregroundStyle(
+                    Color(light: .white, dark: LoggedInColors.forestGreen)
+                )
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 17)
+                .background(
+                    LoggedInColors.accent,
+                    in: RoundedRectangle(cornerRadius: 16)
+                )
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(20)
+        .background {
+            RoundedRectangle(cornerRadius: 24)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.08, green: 0.29, blue: 0.23),
+                            Color(red: 0.07, green: 0.20, blue: 0.17)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(
+                            LoggedInColors.accent.opacity(0.18),
+                            lineWidth: 1
+                        )
+                }
         }
     }
 
-    private var greeting: String {
-        let hour = Calendar.current.component(.hour, from: Date())
-        switch hour {
-        case 5..<12:  return "Good morning"
-        case 12..<17: return "Good afternoon"
-        case 17..<22: return "Good evening"
-        default:      return "Late session"
+    private func equipmentSummary(for routine: WorkoutRoutine) -> String {
+        guard !routine.exercises.isEmpty else { return "Add exercises" }
+
+        let usesWeights = routine.exercises.contains { $0.tracking == .weighted }
+        let usesBodyweight = routine.exercises.contains { $0.tracking == .bodyweight }
+
+        switch (usesWeights, usesBodyweight) {
+        case (true, true): return "Weights + bodyweight"
+        case (true, false): return "Weights"
+        default: return "No equipment"
         }
     }
 
-    private var headlinePrompt: String {
-        // If a programme has a routine scheduled today, name it.
-        if let programme = vm.activeProgramme,
-           let today = programme.todayProgrammeDay(), !today.isRestDay {
-            return "Ready for \(today.routineName)?"
+    private func restDayCard(programmeName: String) -> some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            Image(systemName: "moon.stars.fill")
+                .font(.system(size: 25))
+                .foregroundStyle(LoggedInColors.lime)
+
+            Text("Recovery is progress.")
+                .font(.title2.bold())
+                .foregroundStyle(LoggedInColors.lime)
+
+            Text("Today is a scheduled rest day in \(programmeName). Take time to recover and recharge.")
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.75))
+                .fixedSize(horizontal: false, vertical: true)
+
+            Label("REST DAY", systemImage: "checkmark.circle.fill")
+                .font(.caption.bold())
+                .tracking(1)
+                .foregroundStyle(LoggedInColors.lime)
         }
-        if let programme = vm.activeProgramme,
-           let today = programme.todayProgrammeDay(), today.isRestDay {
-            return "Rest day. Recover well."
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 24)
+                .fill(Color(red: 0.08, green: 0.25, blue: 0.20))
+        )
+    }
+
+    private func emptyWorkoutCard(
+        title: String,
+        subtitle: String
+    ) -> some View {
+
+        VStack(alignment: .leading, spacing: 12) {
+
+            Image(systemName: "figure.run")
+                .font(.system(size: 27))
+                .foregroundStyle(LoggedInColors.lime)
+
+            Text(title)
+                .font(.title2.bold())
+                .foregroundStyle(LoggedInColors.lime)
+
+            Text(subtitle)
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.75))
+
+            Button {
+                if vm.routines.isEmpty {
+                    showingRoutineEditor = true
+                } else {
+                    withAnimation {
+                        selectedTab = .routines
+                    }
+                }
+            } label: {
+
+                HStack {
+                    Text(vm.routines.isEmpty
+                         ? "Create First Routine"
+                         : "Explore Routines")
+
+                    Image(systemName: "arrow.right")
+                }
+                .font(.subheadline.bold())
+                .foregroundStyle(LoggedInColors.lime)
+            }
+            .padding(.top, 4)
         }
-        return vm.currentStreak > 0 ? "Keep the streak alive." : "Let's get moving."
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 24)
+                .fill(Color(red: 0.08, green: 0.25, blue: 0.20))
+        )
     }
 
     // MARK: - Streak Strip
@@ -201,36 +433,10 @@ struct ExerciseListUI: View {
                     Text(vm.currentStreak > 0
                          ? "You're on a roll. Keep going."
                          : "Complete a workout today to begin.")
-                        .font(.subheadline)
-                        .foregroundColor(.primary.opacity(0.6))
+                    .font(.subheadline)
+                    .foregroundColor(.primary.opacity(0.6))
                 }
                 Spacer()
-            }
-
-            // Today's programme workout if active
-            if let programme = vm.activeProgramme,
-               let today = programme.todayProgrammeDay() {
-                Divider().background(Color.primary.opacity(0.10))
-                HStack(spacing: 10) {
-                    Image(systemName: today.isRestDay ? "moon.fill" : "calendar")
-                        .font(.caption).foregroundColor(today.isRestDay ? .primary.opacity(0.35) : .setflowAccent)
-                    Text(today.isRestDay ? "Rest Day — \(programme.name)" : "Today: \(today.routineName)")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(today.isRestDay ? .primary.opacity(0.45) : .primary.opacity(0.9))
-                    Spacer()
-                    if !today.isRestDay, let routine = vm.routines.first(where: { $0.id == today.routineID }) {
-                        Button {
-                            vm.startSession(routine: routine)
-                        } label: {
-                            Text("Start")
-                                .font(.caption.weight(.bold)).foregroundColor(.white)
-                                .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(Color.setflowAccent)
-                                .clipShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
             }
         }
         .padding(18)
@@ -384,6 +590,7 @@ struct ExerciseListUI: View {
 
     private func repeatLastWorkoutCard(routine: WorkoutRoutine) -> some View {
         Button {
+            Haptics.light()
             vm.repeatLastWorkout()
         } label: {
             HStack(spacing: 12) {
@@ -417,6 +624,7 @@ struct ExerciseListUI: View {
 
     private var quickWinCard: some View {
         Button {
+            Haptics.light()
             vm.startQuickWin()
         } label: {
             HStack(spacing: 14) {
@@ -430,7 +638,7 @@ struct ExerciseListUI: View {
                     Text("Short on time?")
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.primary)
-                    Text("A 4-minute Quick Win keeps your streak alive.")
+                    Text("No pressure. Just move for 4 minutes.")
                         .font(.caption)
                         .foregroundColor(.primary.opacity(0.55))
                         .fixedSize(horizontal: false, vertical: true)
@@ -471,6 +679,7 @@ struct ExerciseListUI: View {
     private func tabButton(title: String, tab: HomeTab) -> some View {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) { selectedTab = tab }
+            Haptics.selection()
         } label: {
             Text(title)
                 .font(.subheadline.weight(.semibold))
@@ -521,6 +730,7 @@ struct ExerciseListUI: View {
         VStack(spacing: 0) {
             // Main tap area — starts session
             Button {
+                Haptics.light()
                 vm.startSession(routine: routine)
             } label: {
                 HStack(spacing: 14) {
@@ -569,7 +779,7 @@ struct ExerciseListUI: View {
             } label: {
                 Label("Edit", systemImage: "pencil")
             }
-            .tint(.blue)
+            .tint(LoggedInColors.forestGreen)
         }
         .contextMenu {
             Button("Edit") { editingRoutine = routine }
@@ -580,7 +790,7 @@ struct ExerciseListUI: View {
     private var routinesEmptyState: some View {
         VStack(spacing: 18) {
             ZStack {
-                Circle().fill(Color.blue.opacity(0.12)).frame(width: 88, height: 88)
+                Circle().fill(LoggedInColors.accent.opacity(0.12)).frame(width: 88, height: 88)
                 Image(systemName: "plus.rectangle.on.rectangle")
                     .font(.system(size: 30, weight: .semibold))
                     .foregroundColor(.setflowAccent)
@@ -598,9 +808,10 @@ struct ExerciseListUI: View {
                 showingRoutineEditor = true
             } label: {
                 Label("Create First Routine", systemImage: "plus")
-                    .fontWeight(.semibold).foregroundColor(.white)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color(light: .white, dark: LoggedInColors.forestGreen))
                     .padding(.horizontal, 20).padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color.setflowAccent))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(LoggedInColors.accent))
             }
             .buttonStyle(.plain)
         }
@@ -613,13 +824,13 @@ struct ExerciseListUI: View {
         } label: {
             Label("New Routine", systemImage: "plus")
                 .font(.subheadline.weight(.semibold))
-                .foregroundColor(.white)
+                .foregroundStyle(Color(light: .white, dark: LoggedInColors.forestGreen))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
-                .background(RoundedRectangle(cornerRadius: 22).fill(Color.setflowAccent))
+                .background(RoundedRectangle(cornerRadius: 22).fill(LoggedInColors.accent))
         }
         .buttonStyle(.plain)
-        .shadow(color: Color.blue.opacity(0.2), radius: 8, x: 0, y: 4)
+        .shadow(color: LoggedInColors.forestGreen.opacity(0.2), radius: 8, x: 0, y: 4)
     }
 
     // MARK: - Exercises Tab
@@ -632,6 +843,7 @@ struct ExerciseListUI: View {
             } else {
                 ForEach(Array(vm.exercises.enumerated()), id: \.element.id) { idx, exercise in
                     Button {
+                        Haptics.light()
                         vm.startWorkout(for: exercise)
                     } label: {
                         exerciseRow(exercise)
@@ -645,7 +857,7 @@ struct ExerciseListUI: View {
 
                         Button { editingExercise = exercise } label: {
                             Label("Edit", systemImage: "pencil")
-                        }.tint(.blue)
+                        }.tint(LoggedInColors.forestGreen)
                     }
                     .contextMenu {
                         Button("Edit") { editingExercise = exercise }
@@ -691,7 +903,7 @@ struct ExerciseListUI: View {
     private var exercisesEmptyState: some View {
         VStack(spacing: 18) {
             ZStack {
-                Circle().fill(Color.blue.opacity(0.14)).frame(width: 88, height: 88)
+                Circle().fill(LoggedInColors.accent.opacity(0.14)).frame(width: 88, height: 88)
                 Image(systemName: "dumbbell.fill")
                     .font(.system(size: 30, weight: .semibold))
                     .foregroundColor(.setflowAccent)
@@ -714,13 +926,13 @@ struct ExerciseListUI: View {
         } label: {
             Label("Add Exercise", systemImage: "plus")
                 .font(.subheadline.weight(.semibold))
-                .foregroundColor(.white)
+                .foregroundStyle(Color(light: .white, dark: LoggedInColors.forestGreen))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 13)
-                .background(RoundedRectangle(cornerRadius: 22).fill(Color.setflowAccent))
+                .background(RoundedRectangle(cornerRadius: 22).fill(LoggedInColors.accent))
         }
         .buttonStyle(.plain)
-        .shadow(color: Color.blue.opacity(0.2), radius: 8, x: 0, y: 4)
+        .shadow(color: LoggedInColors.forestGreen.opacity(0.2), radius: 8, x: 0, y: 4)
     }
 
     // MARK: - Helpers

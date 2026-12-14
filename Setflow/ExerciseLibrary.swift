@@ -41,9 +41,15 @@ struct PresetExercise: Codable, Identifiable {
 
 enum ExerciseLibrary {
 
-    static let categories = ["Chest", "Back", "Shoulders", "Arms", "Legs", "Core", "Cardio", "Full Body"]
+    static let categories = ["Start Here", "Chest", "Back", "Shoulders", "Arms", "Legs", "Core", "Cardio", "Full Body"]
 
     static let presets: [PresetExercise] = [
+        // START HERE — gentle, equipment-free options for new exercisers
+        PresetExercise(name: "Wall Push-ups", category: "Start Here", sets: 2, reps: 8, restSeconds: 45, trackingType: .bodyweight),
+        PresetExercise(name: "Chair Squats", category: "Start Here", sets: 2, reps: 8, restSeconds: 45, trackingType: .bodyweight),
+        PresetExercise(name: "Glute Bridge", category: "Start Here", sets: 2, reps: 10, restSeconds: 45, trackingType: .bodyweight),
+        PresetExercise(name: "Standing March", category: "Start Here", sets: 2, reps: 20, restSeconds: 30, trackingType: .bodyweight),
+
         // CHEST
         PresetExercise(name: "Push-ups",          category: "Chest",     sets: 4, reps: 15, restSeconds: 60,  trackingType: .bodyweight),
         PresetExercise(name: "Bench Press",        category: "Chest",     sets: 4, reps: 8,  restSeconds: 90,  trackingType: .weighted, defaultWeight: 40),

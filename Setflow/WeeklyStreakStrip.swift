@@ -8,6 +8,7 @@ struct WeeklyStreakStrip: View {
         let calendar = Calendar.current
         let today    = Date()
         let schedule = vm.trainingSchedule
+        let completedCount = dates.filter { vm.hasWorkout(on: $0) }.count
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -17,14 +18,20 @@ struct WeeklyStreakStrip: View {
 
                 Spacer()
 
-                if schedule.isEnabled {
-                    Text("Schedule On")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.blue)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.blue.opacity(0.15))
-                        .clipShape(Capsule())
+                HStack(spacing: 6) {
+                    Text("\(completedCount) \(completedCount == 1 ? "workout" : "workouts")")
+                        .font(.caption.weight(.medium))
+                        .foregroundColor(.secondary)
+
+                    if vm.activeProgramme != nil || schedule.isEnabled {
+                        Text(vm.activeProgramme == nil ? "Schedule" : "Programme")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(LoggedInColors.accent)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(LoggedInColors.accent.opacity(0.14))
+                            .clipShape(Capsule())
+                    }
                 }
             }
 
@@ -32,7 +39,7 @@ struct WeeklyStreakStrip: View {
                 ForEach(dates, id: \.self) { date in
                     let isToday       = calendar.isDate(date, inSameDayAs: today)
                     let completed     = vm.hasWorkout(on: date)
-                    let isRestDay     = !schedule.isTrainingDay(date)
+                    let isRestDay     = isRestDay(date, schedule: schedule)
                     let isFuture      = date > today
 
                     VStack(spacing: 8) {
@@ -53,7 +60,9 @@ struct WeeklyStreakStrip: View {
                             if completed {
                                 Image(systemName: "checkmark")
                                     .font(.caption.weight(.bold))
-                                    .foregroundColor(.white)
+                                    .foregroundStyle(
+                                        Color(light: .white, dark: LoggedInColors.forestGreen)
+                                    )
                             } else if isRestDay {
                                 Image(systemName: "moon.fill")
                                     .font(.system(size: 11))
@@ -87,9 +96,16 @@ struct WeeklyStreakStrip: View {
         return f.string(from: date)
     }
 
+    private func isRestDay(_ date: Date, schedule: TrainingSchedule) -> Bool {
+        if let programmeDay = vm.activeProgramme?.programmeDay(on: date) {
+            return programmeDay.isRestDay
+        }
+        return !schedule.isTrainingDay(date)
+    }
+
     private func circleFill(completed: Bool, isToday: Bool,
                              isRestDay: Bool, isFuture: Bool) -> Color {
-        if completed  { return .blue }
+        if completed  { return LoggedInColors.accent }
         if isRestDay  { return Color.primary.opacity(0.04) }
         if isToday    { return Color.primary.opacity(0.12) }
         if isFuture   { return Color.primary.opacity(0.05) }

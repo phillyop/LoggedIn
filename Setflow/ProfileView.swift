@@ -151,7 +151,7 @@ struct ProfileView: View {
                     .padding(.vertical, 16)
                 }
             }
-            .navigationTitle("Profile")
+            .navigationTitle("You")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showScheduleEditor) {
                 ScheduleEditorView(vm: vm)
