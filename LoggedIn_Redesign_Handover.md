@@ -77,7 +77,15 @@ The first CLI build failed while compiling the Watch app because Xcode's SwiftUI
 
 1. Open the project in Xcode to verify the build and inspect Home/Explore/Progress in light and dark modes; run programme, schedule, saved-routine, repeat, and resume states.
 2. Verify Explore search, categories, detail sheet, scaling cues, and start action; exercise routine/exercise create, edit, delete, undo and start flows; check History under Progress.
-3. Continue with Day 10: redesign the active workout experience. Keep the two-week plan in small daily phases and update this summary for future chats.
+3. Continue with Day 13 of the redesign roadmap, using this summary as the current handoff.
+
+## Days 10–12 — Active workout, finish feedback, and progress
+
+- Active session: made the main Complete Set action full-width with a checkmark and softened the End Workout affordance; aligned the legacy single-exercise workout screen to the LoggedIn accent, rest, and success colors.
+- Completion: aligned success/rest treatments and share/Done actions to the app palette; added encouraging but accurate copy for completed and partially saved sessions.
+- Progress: added four session-count milestones (1, 3, 7, and 30 sessions) with earned count and progress to the next milestone. Wording avoids treating workout volume as a measure of worth.
+- History: aligned completed and partial-session badges with the app palette. Existing history storage and session details remain in use.
+- Validation: Swift syntax parsing for the five changed SwiftUI files and `git diff --check` passed. Xcode build and device appearance checks remain pending; the prior CLI build was blocked by the Watch Preview macro plugin/CoreSimulator environment issue described above.
 
 ## Important implementation context
 

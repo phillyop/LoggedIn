@@ -270,14 +270,19 @@ struct SessionScreenUI: View {
                 }
                 .buttonStyle(.bordered).tint(.setflowRest).controlSize(.large)
             } else if !vm.isFinishingExercise && !vm.isFinishingLastSet {
-                Button("Complete Set") {
+                Button {
                     vm.completeSessionSet()
+                } label: {
+                    Label("Complete Set", systemImage: "checkmark")
+                        .font(.headline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
                 }
                 .buttonStyle(.borderedProminent).tint(.setflowAccent).controlSize(.large)
             }
 
             Button("End Workout") { showEndConfirm = true }
-                .foregroundColor(.red.opacity(0.75)).font(.subheadline)
+                .foregroundColor(.primary.opacity(0.55)).font(.subheadline)
         }
     }
 

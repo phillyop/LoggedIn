@@ -97,6 +97,7 @@ private struct StatsContent: View {
                 VStack(spacing: 20) {
                     heroStrip.padding(.horizontal)
                     consistencyCard.padding(.horizontal)
+                    milestonesCard.padding(.horizontal)
                     volumeCard.padding(.horizontal)
                     activityChart.padding(.horizontal)
                     if !vm.sessionsByRoutine.isEmpty { routineBreakdown.padding(.horizontal) }
@@ -169,9 +170,53 @@ private struct StatsContent: View {
         switch s {
         case 0.9...: return "Outstanding. You're crushing it."
         case 0.75...: return "Great consistency. Keep it up."
-        case 0.5...: return "Good effort. Push for more days."
-        default: return "Let's build that habit."
+        case 0.5...: return "You're building a steady rhythm."
+        default: return "Every session is a good start."
         }
+    }
+
+    private var milestonesCard: some View {
+        let milestones: [(title: String, detail: String, target: Int, icon: String)] = [
+            ("First Session", "Your first logged workout", 1, "figure.cooldown"),
+            ("Getting Started", "Complete 3 sessions", 3, "sparkles"),
+            ("Finding Rhythm", "Complete 7 sessions", 7, "calendar.badge.checkmark"),
+            ("30 Sessions", "Complete 30 sessions", 30, "medal.fill")
+        ]
+        let next = milestones.first { vm.totalWorkouts < $0.target }
+
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("MILESTONES").font(.caption.weight(.semibold)).foregroundColor(.primary.opacity(0.45)).tracking(1)
+                Spacer()
+                Text("\(milestones.filter { vm.totalWorkouts >= $0.target }.count) of \(milestones.count) earned")
+                    .font(.caption2.weight(.medium)).foregroundColor(.primary.opacity(0.4))
+            }
+
+            if let next {
+                HStack(spacing: 12) {
+                    Image(systemName: next.icon)
+                        .font(.title3.weight(.semibold))
+                        .foregroundColor(.setflowAccent)
+                        .frame(width: 42, height: 42)
+                        .background(Color.setflowAccent.opacity(0.12))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Up next · \(next.title)").font(.subheadline.weight(.semibold)).foregroundColor(.primary)
+                        Text("\(next.detail) · \(max(0, next.target - vm.totalWorkouts)) to go")
+                            .font(.caption).foregroundColor(.primary.opacity(0.5))
+                    }
+                    Spacer(minLength: 0)
+                }
+                ProgressView(value: min(Double(vm.totalWorkouts) / Double(next.target), 1))
+                    .tint(.setflowAccent)
+                    .accessibilityLabel("Progress to \(next.title)")
+            } else {
+                Label("All milestones earned. Keep showing up at your pace.", systemImage: "checkmark.seal.fill")
+                    .font(.subheadline).foregroundColor(.setflowAccent)
+            }
+        }
+        .padding(18)
+        .setflowCard()
     }
 
     // Volume card

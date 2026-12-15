@@ -39,13 +39,13 @@ struct SessionCompleteView: View {
                     VStack(spacing: 16) {
                         ZStack {
                             Circle()
-                                .fill(isWin ? Color.green.opacity(0.15) : Color.orange.opacity(0.15))
+                                .fill(isWin ? Color.setflowSuccess.opacity(0.15) : Color.setflowRest.opacity(0.15))
                                 .frame(width: 96, height: 96)
                                 .scaleEffect(heroIn ? 1 : 0.5)
 
                             Image(systemName: isWin ? "trophy.fill" : "flag.fill")
                                 .font(.system(size: 38, weight: .bold))
-                                .foregroundColor(isWin ? .green : .orange)
+                                .foregroundColor(isWin ? .setflowSuccess : .setflowRest)
                                 .scaleEffect(heroIn ? 1 : 0.3)
                                 .rotationEffect(.degrees(heroIn ? 0 : -18))
                         }
@@ -58,6 +58,10 @@ struct SessionCompleteView: View {
                             Text(summary.routineName)
                                 .font(.subheadline)
                                 .foregroundColor(.primary.opacity(0.6))
+                            Text(isWin ? "You showed up and finished strong." : "Your progress is saved. Pick it up again when you’re ready.")
+                                .font(.subheadline)
+                                .foregroundColor(.primary.opacity(0.55))
+                                .multilineTextAlignment(.center)
                         }
                         .opacity(heroIn ? 1 : 0)
                         .offset(y: heroIn ? 0 : 8)
@@ -69,12 +73,12 @@ struct SessionCompleteView: View {
                             Text("🔥")
                             Text("\(displayStreak) Day Streak")
                                 .fontWeight(.semibold)
-                                .foregroundColor(.orange)
+                            .foregroundColor(.setflowRest)
                                 .contentTransition(.numericText())
                         }
                         .padding(.horizontal, 20)
                         .padding(.vertical, 10)
-                        .background(Color.orange.opacity(0.1))
+                        .background(Color.setflowRest.opacity(0.12))
                         .clipShape(Capsule())
                         .scaleEffect(contentIn ? 1 : 0.8)
                         .opacity(contentIn ? 1 : 0)
@@ -134,14 +138,17 @@ struct SessionCompleteView: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
-                            .background(RoundedRectangle(cornerRadius: 18).fill(Color.blue))
+                            .background(RoundedRectangle(cornerRadius: 18).fill(Color.setflowAccent))
                         }
                         .buttonStyle(.plain)
 
                         Button { vm.clearSessionSummary() } label: {
                             Text("Done")
-                                .font(.subheadline)
-                                .foregroundColor(.primary.opacity(0.5))
+                                .font(.headline.weight(.semibold))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 16)
+                                .background(RoundedRectangle(cornerRadius: 18).fill(Color.setflowSuccess))
                         }
                         .buttonStyle(.plain)
                     }
@@ -224,12 +231,12 @@ struct SessionCompleteView: View {
         return HStack(spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(finished ? Color.blue.opacity(0.2) : Color.primary.opacity(0.06))
+                    .fill(finished ? Color.setflowSuccess.opacity(0.18) : Color.primary.opacity(0.06))
                     .frame(width: 36, height: 36)
 
                 Image(systemName: finished ? "checkmark" : "minus")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(finished ? .blue : .primary.opacity(0.4))
+                    .foregroundColor(finished ? .setflowSuccess : .primary.opacity(0.4))
             }
 
             VStack(alignment: .leading, spacing: 3) {

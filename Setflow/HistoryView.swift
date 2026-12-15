@@ -91,13 +91,13 @@ struct HistoryView: View {
                 // Routine icon
                 ZStack {
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(session.wasCompleted ? Color.blue.opacity(0.18) : Color.orange.opacity(0.15))
+                        .fill(session.wasCompleted ? Color.setflowSuccess.opacity(0.18) : Color.setflowRest.opacity(0.15))
                         .frame(width: 44, height: 44)
                     Image(systemName: session.wasCompleted
                           ? "figure.strengthtraining.traditional"
                           : "flag.fill")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundColor(session.wasCompleted ? .blue : .orange)
+                        .foregroundColor(session.wasCompleted ? .setflowSuccess : .setflowRest)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -161,10 +161,10 @@ struct HistoryView: View {
             Text(completed ? "Complete" : "Partial")
                 .font(.caption.weight(.semibold))
         }
-        .foregroundColor(completed ? .green : .orange)
+        .foregroundColor(completed ? .setflowSuccess : .setflowRest)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background((completed ? Color.green : Color.orange).opacity(0.12))
+        .background((completed ? Color.setflowSuccess : Color.setflowRest).opacity(0.12))
         .clipShape(Capsule())
     }
 

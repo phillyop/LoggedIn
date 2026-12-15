@@ -42,7 +42,7 @@ struct WorkoutScreenUI: View {
                     Circle()
                         .trim(from: 0, to: ringProgress)
                         .stroke(
-                            vm.isFinishingWorkout ? Color.green : (vm.isResting ? Color.orange : Color.blue),
+                            vm.isFinishingWorkout ? Color.setflowSuccess : (vm.isResting ? Color.setflowRest : Color.setflowAccent),
                             style: StrokeStyle(lineWidth: 16, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
@@ -57,7 +57,7 @@ struct WorkoutScreenUI: View {
                         if vm.isFinishingWorkout {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 56, weight: .bold))
-                                .foregroundColor(.green)
+                                .foregroundColor(.setflowSuccess)
                                 .transition(.scale.combined(with: .opacity))
 
                             Text("Complete")
@@ -68,7 +68,7 @@ struct WorkoutScreenUI: View {
                             Text("\(vm.restCountdown)")
                                 .font(.system(.largeTitle, design: .rounded).weight(.heavy))
                                 .monospacedDigit()
-                                .foregroundColor(.orange)
+                                .foregroundColor(.setflowRest)
                                 .contentTransition(.numericText())
                                 .animation(.easeInOut(duration: 0.25), value: vm.restCountdown)
 
@@ -116,7 +116,7 @@ struct WorkoutScreenUI: View {
                             vm.completeSet()
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(.blue)
+                        .tint(.setflowAccent)
                         .controlSize(.large)
                     }
 
