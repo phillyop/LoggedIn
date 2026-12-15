@@ -1,6 +1,6 @@
 # LoggedIn Redesign Handover
 
-**Updated:** 14 December 2026
+**Updated:** 15 December 2026
 **Workspace:** `/Users/macbook/Desktop/SwiftUIs/LoggedIn`
 
 ## Product direction
@@ -40,6 +40,14 @@ After reviewing the screenshots, the weekly activity strip was also updated to u
 - Navigation is now Home, Explore, Progress, and You. History moved into the Progress segments, alongside Overview and Exercises. Existing history detail and deletion UI is reused.
 - Xcode build was attempted again after these changes. It still stops while compiling the Watch app because its `#Preview` macro plugin returns a malformed response; CoreSimulator remains unavailable. No app-device interaction check could be completed here. `swiftc -frontend -parse` passes for the modified Swift files, and `git diff --check` passes.
 
+## Day 9 — Exercise information and presentation
+
+- Explore exercise cards now show category/tracking information and a clearer dose description, with separate Details and Start actions.
+- Added `ExerciseDetailView.swift`, showing focus, equipment, step-by-step cues, a helpful form cue, and easier/next-step variations where available.
+- Added specific beginner guidance for the Start Here movements and common push-up/squat/cardio exercises. Other presets use category and tracking information with general movement guidance.
+- Updated the exercise-library picker to use the same brand palette and dose descriptions.
+- No persistence model or workout logging changes. `swiftc -frontend -parse` passes for the changed Swift files and `git diff --check` passes. Full Xcode build and visual checks remain blocked by the Watch Preview macro/Simulator environment issue noted above.
+
 ## Screenshot review (LoggedInScreenshot2.zip)
 
 Reviewed 40 iPhone screenshots spanning dark and light appearance, Home, Progress, History, Profile, workout/rest/completion flows, editors, and widgets.
@@ -67,9 +75,9 @@ The first CLI build failed while compiling the Watch app because Xcode's SwiftUI
 
 ## Next work
 
-1. Open the project in Xcode to verify the build and inspect Home/Explore/Progress in light and dark modes; run the programme, schedule, saved-routine, repeat, and resume states.
-2. Exercise routine/exercise create, edit, delete, undo and start flows; verify Explore category/search and History under Progress.
-3. Continue with Day 9: improve exercise information and presentation. Keep the two-week plan in small daily phases and update this summary for future chats.
+1. Open the project in Xcode to verify the build and inspect Home/Explore/Progress in light and dark modes; run programme, schedule, saved-routine, repeat, and resume states.
+2. Verify Explore search, categories, detail sheet, scaling cues, and start action; exercise routine/exercise create, edit, delete, undo and start flows; check History under Progress.
+3. Continue with Day 10: redesign the active workout experience. Keep the two-week plan in small daily phases and update this summary for future chats.
 
 ## Important implementation context
 

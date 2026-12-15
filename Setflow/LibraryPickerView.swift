@@ -42,10 +42,18 @@ struct LibraryPickerView: View {
                                 } label: {
                                     Text(cat)
                                         .font(.subheadline.weight(.semibold))
-                                        .foregroundColor(selectedCategory == cat ? .white : .primary.opacity(0.5))
+                                        .foregroundStyle(
+                                            selectedCategory == cat
+                                            ? Color(light: .white, dark: LoggedInColors.forestGreen)
+                                            : LoggedInSurface.secondaryText
+                                        )
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
-                                        .background(selectedCategory == cat ? Color.blue : Color.primary.opacity(0.07))
+                                        .background(
+                                            selectedCategory == cat
+                                            ? LoggedInColors.accent
+                                            : LoggedInSurface.primary
+                                        )
                                         .clipShape(Capsule())
                                 }
                                 .buttonStyle(.plain)
@@ -104,11 +112,11 @@ struct LibraryPickerView: View {
         HStack(spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(preset.tracking == .weighted ? Color.blue.opacity(0.15) : Color.green.opacity(0.12))
+                    .fill(LoggedInColors.accent.opacity(0.12))
                     .frame(width: 38, height: 38)
                 Image(systemName: preset.tracking == .weighted ? "dumbbell.fill" : "figure.walk")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(preset.tracking == .weighted ? .blue : .green)
+                    .foregroundStyle(LoggedInColors.accent)
             }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -117,19 +125,15 @@ struct LibraryPickerView: View {
                     .foregroundColor(.primary)
 
                 HStack(spacing: 6) {
-                    Text("\(preset.sets)×\(preset.reps)")
+                    Text(preset.doseDescription)
                         .font(.caption)
                         .foregroundColor(.primary.opacity(0.5))
 
                     if preset.defaultWeight > 0 {
                         Text("· \(Int(preset.defaultWeight))kg")
                             .font(.caption)
-                            .foregroundColor(.blue.opacity(0.7))
+                            .foregroundColor(.primary.opacity(0.7))
                     }
-
-                    Text("· \(preset.restSeconds)s rest")
-                        .font(.caption)
-                        .foregroundColor(.primary.opacity(0.35))
                 }
             }
 
@@ -137,7 +141,7 @@ struct LibraryPickerView: View {
 
             Image(systemName: "plus.circle")
                 .font(.title3)
-                .foregroundColor(.blue.opacity(0.6))
+                .foregroundStyle(LoggedInColors.accent)
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 4)

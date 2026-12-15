@@ -5,6 +5,7 @@ struct ExploreView: View {
 
     @State private var selectedCategory = "Start Here"
     @State private var searchText = ""
+    @State private var selectedExercise: PresetExercise?
 
     private var visibleExercises: [PresetExercise] {
         if !searchText.isEmpty {
@@ -57,6 +58,9 @@ struct ExploreView: View {
             .navigationTitle("Explore")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, prompt: "Search movements")
+            .sheet(item: $selectedExercise) { exercise in
+                ExerciseDetailView(exercise: exercise, vm: vm)
+            }
         }
     }
 
@@ -126,46 +130,65 @@ struct ExploreView: View {
 
     private func exerciseCard(_ exercise: PresetExercise) -> some View {
         LoggedInCard(padding: 14) {
-            HStack(spacing: 12) {
-                Image(systemName: exercise.tracking == .weighted
-                      ? "dumbbell.fill"
-                      : "figure.run")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(LoggedInColors.accent)
-                    .frame(width: 44, height: 44)
-                    .background(
-                        LoggedInColors.accent.opacity(0.12),
-                        in: RoundedRectangle(cornerRadius: 13)
-                    )
-
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(exercise.name)
-                        .font(LoggedInTypography.cardTitle)
-                        .foregroundStyle(LoggedInSurface.primaryText)
-
-                    Text("\(exercise.sets) rounds · \(exercise.reps) reps · \(exercise.restSeconds)s rest")
-                        .font(LoggedInTypography.caption)
-                        .foregroundStyle(LoggedInSurface.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 4)
-
-                Button {
-                    Haptics.light()
-                    vm.startWorkout(for: exercise.toExercise(sortOrder: 0))
-                } label: {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(
-                            Color(light: .white, dark: LoggedInColors.forestGreen)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    Image(systemName: exercise.tracking == .weighted
+                          ? "dumbbell.fill"
+                          : "figure.run")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(LoggedInColors.accent)
+                        .frame(width: 44, height: 44)
+                        .background(
+                            LoggedInColors.accent.opacity(0.12),
+                            in: RoundedRectangle(cornerRadius: 13)
                         )
-                        .frame(width: 42, height: 42)
-                        .background(LoggedInColors.accent, in: Circle())
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(exercise.name)
+                            .font(LoggedInTypography.cardTitle)
+                            .foregroundStyle(LoggedInSurface.primaryText)
+
+                        Text("\(exercise.category) · \(exercise.tracking.label)")
+                            .font(LoggedInTypography.caption)
+                            .foregroundStyle(LoggedInSurface.secondaryText)
+                    }
+
+                    Spacer(minLength: 4)
+
                 }
-                .buttonStyle(LoggedInButtonStyle())
-                .accessibilityLabel("Start \(exercise.name)")
-                .accessibilityHint("Starts this exercise now")
+
+                Text(exercise.doseDescription)
+                    .font(LoggedInTypography.caption)
+                    .foregroundStyle(LoggedInSurface.secondaryText)
+
+                HStack {
+                    Spacer()
+
+                    Button {
+                        selectedExercise = exercise
+                    } label: {
+                        Text("Details")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(LoggedInColors.accent)
+                    }
+                    .buttonStyle(LoggedInButtonStyle())
+
+                    Button {
+                        Haptics.light()
+                        vm.startWorkout(for: exercise.toExercise(sortOrder: 0))
+                    } label: {
+                        Label("Start", systemImage: "play.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(
+                                Color(light: .white, dark: LoggedInColors.forestGreen)
+                            )
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 9)
+                            .background(LoggedInColors.accent, in: Capsule())
+                    }
+                    .buttonStyle(LoggedInButtonStyle())
+                    .accessibilityHint("Starts this exercise now")
+                }
             }
         }
     }

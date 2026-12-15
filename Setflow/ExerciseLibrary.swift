@@ -28,6 +28,14 @@ struct PresetExercise: Codable, Identifiable {
         ExerciseTrackingType(rawValue: trackingType) ?? .bodyweight
     }
 
+    var targetDescription: String {
+        "\(reps) reps"
+    }
+
+    var doseDescription: String {
+        "\(sets) rounds · \(targetDescription) · \(restSeconds)s rest"
+    }
+
     func toExercise(sortOrder: Int) -> Exercise {
         Exercise(
             name: name, sets: sets, reps: reps,
@@ -125,4 +133,122 @@ enum ExerciseLibrary {
         guard !query.isEmpty else { return presets }
         return presets.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
+
+    static func guidance(for exercise: PresetExercise) -> ExerciseGuidance {
+        switch exercise.name {
+        case "Wall Push-ups":
+            return ExerciseGuidance(
+                focus: "Chest, shoulders and arms",
+                equipment: "A clear wall",
+                steps: [
+                    "Stand an arm's length from a wall and place your hands at chest height.",
+                    "Bend your elbows to bring your chest toward the wall.",
+                    "Press the wall away to return to your starting position."
+                ],
+                cue: "Keep your body in one comfortable, steady line.",
+                easierOption: "Stand closer to the wall.",
+                nextStep: "When ready, try an incline push-up against a sturdy counter."
+            )
+        case "Chair Squats":
+            return ExerciseGuidance(
+                focus: "Legs and glutes",
+                equipment: "A sturdy chair",
+                steps: [
+                    "Stand in front of the chair with your feet about hip-width apart.",
+                    "Reach your hips back and bend your knees to lightly touch the chair.",
+                    "Press through your feet to stand tall again."
+                ],
+                cue: "Move slowly and keep your feet planted.",
+                easierOption: "Use a higher chair or a smaller range of motion.",
+                nextStep: "When ready, try the same movement without the chair."
+            )
+        case "Glute Bridge":
+            return ExerciseGuidance(
+                focus: "Glutes and hips",
+                equipment: "No equipment",
+                steps: [
+                    "Lie on your back with knees bent and feet flat on the floor.",
+                    "Gently tighten your glutes and lift your hips a comfortable amount.",
+                    "Lower your hips with control and repeat."
+                ],
+                cue: "Keep the movement smooth; avoid arching your lower back.",
+                easierOption: "Lift your hips only part of the way.",
+                nextStep: "When ready, pause briefly at the top of each repetition."
+            )
+        case "Standing March":
+            return ExerciseGuidance(
+                focus: "Legs and steady movement",
+                equipment: "No equipment",
+                steps: [
+                    "Stand tall with your feet comfortably apart.",
+                    "Lift one knee a little, then place your foot back down.",
+                    "Alternate sides at a pace that feels comfortable."
+                ],
+                cue: "Stand near a stable support if you would like extra balance.",
+                easierOption: "Hold a steady surface and make the steps smaller.",
+                nextStep: "When ready, lift your knees a little higher."
+            )
+        case "Push-ups":
+            return ExerciseGuidance(
+                focus: "Chest, shoulders and arms",
+                equipment: "Bodyweight",
+                steps: [
+                    "Place your hands on the floor slightly wider than your shoulders.",
+                    "Keep your body steady as you bend your elbows and lower with control.",
+                    "Press the floor away to return to the top."
+                ],
+                cue: "Keep your hips from sagging as you move.",
+                easierOption: "Try wall push-ups or use a sturdy incline.",
+                nextStep: "When ready, lower for a little longer on each repetition."
+            )
+        case "Bodyweight Squat":
+            return ExerciseGuidance(
+                focus: "Legs and glutes",
+                equipment: "No equipment",
+                steps: [
+                    "Stand with your feet about shoulder-width apart.",
+                    "Reach your hips back and bend your knees as if sitting into a chair.",
+                    "Press through your feet to stand, keeping the movement controlled."
+                ],
+                cue: "Use a depth that feels comfortable and keep your feet grounded.",
+                easierOption: "Practice sitting down to and standing up from a sturdy chair.",
+                nextStep: "When ready, pause briefly near the bottom of the movement."
+            )
+        case "Jumping Jacks":
+            return ExerciseGuidance(
+                focus: "Full body and cardio",
+                equipment: "No equipment",
+                steps: [
+                    "Stand tall with your arms by your sides.",
+                    "Step or hop your feet apart as your arms lift outward.",
+                    "Return to your starting stance and repeat at a steady pace."
+                ],
+                cue: "Stepping instead of hopping is a good lower-impact option.",
+                easierOption: "Step one foot out at a time and keep the movement small.",
+                nextStep: "When ready, use a slightly quicker pace while staying in control."
+            )
+        default:
+            return ExerciseGuidance(
+                focus: exercise.category,
+                equipment: exercise.tracking == .weighted ? "Uses weights" : "Bodyweight",
+                steps: [
+                    "Set up in a stable, comfortable position.",
+                    "Follow the target shown and move at a pace you can control.",
+                    "Rest for the time shown before starting the next round."
+                ],
+                cue: "Smooth, controlled movement matters more than speed.",
+                easierOption: nil,
+                nextStep: nil
+            )
+        }
+    }
+}
+
+struct ExerciseGuidance {
+    let focus: String
+    let equipment: String
+    let steps: [String]
+    let cue: String
+    let easierOption: String?
+    let nextStep: String?
 }
