@@ -94,6 +94,24 @@ enum SharedDataReader {
                 updatedAt: Date()
             )
         }
+        // A widget timeline can refresh at midnight without the app process
+        // running. Its stored snapshot still has yesterday's checkmarks, so
+        // clear only the day-scoped values when that happens.
+        guard Calendar.current.isDateInToday(snapshot.updatedAt) else {
+            return WidgetSnapshot(
+                streak: snapshot.streak,
+                completedToday: 0,
+                exercises: snapshot.exercises.map { row in
+                    WidgetSnapshot.ExerciseRow(
+                        name: row.name,
+                        sets: row.sets,
+                        reps: row.reps,
+                        doneToday: false
+                    )
+                },
+                updatedAt: Date()
+            )
+        }
         return snapshot
     }
 }

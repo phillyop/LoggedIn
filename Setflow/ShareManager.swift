@@ -121,21 +121,33 @@ enum ShareManager {
         let fmt   = DateFormatter()
         fmt.dateFormat = "yyyy-MM-dd HH:mm"
 
+        func csvField(_ value: String) -> String {
+            guard value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r") else {
+                return value
+            }
+            return "\"\(value.replacingOccurrences(of: "\"", with: "\"\""))\""
+        }
+
         for session in sessions.sorted(by: { $0.completedAt > $1.completedAt }) {
             let date    = fmt.string(from: session.completedAt)
-            let routine = session.routineName.replacingOccurrences(of: ",", with: ";")
+            let routine = session.routineName
             let done    = session.wasCompleted ? "Yes" : "Partial"
 
+            if session.results.isEmpty {
+                lines.append([date, routine, "", "", "", "", "", "", done].map(csvField).joined(separator: ","))
+                continue
+            }
+
             for result in session.results {
-                let ex = result.exerciseName.replacingOccurrences(of: ",", with: ";")
+                let ex = result.exerciseName
                 if result.setLogs.isEmpty {
-                    lines.append("\(date),\(routine),\(ex),,\(result.reps),,,No,\(done)")
+                    lines.append([date, routine, ex, "", "\(result.reps)", "", "", "No", done].map(csvField).joined(separator: ","))
                 } else {
                     for log in result.setLogs {
                         let w      = log.weight.map { String(format: "%.1f", $0) } ?? ""
                         let vol    = log.weight.map { String(format: "%.1f", $0 * Double(log.reps)) } ?? ""
                         let warmup = log.isWarmup ? "Yes" : "No"
-                        lines.append("\(date),\(routine),\(ex),\(log.setNumber),\(log.reps),\(w),\(vol),\(warmup),\(done)")
+                        lines.append([date, routine, ex, "\(log.setNumber)", "\(log.reps)", w, vol, warmup, done].map(csvField).joined(separator: ","))
                     }
                 }
             }
@@ -145,9 +157,13 @@ enum ShareManager {
 
     static func csvFileURL(sessions: [SessionHistory]) -> URL? {
         let csv      = csvExport(sessions: sessions)
-        let filename = "setflow-export-\(Date().formatted(.iso8601.year().month().day())).csv"
+        let filename = "loggedin-workout-history-\(Date().formatted(.iso8601.year().month().day()))-\(UUID().uuidString).csv"
         let url      = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
-        try? csv.write(to: url, atomically: true, encoding: .utf8)
-        return url
+        do {
+            try csv.write(to: url, atomically: true, encoding: .utf8)
+            return FileManager.default.fileExists(atPath: url.path) ? url : nil
+        } catch {
+            return nil
+        }
     }
 }

@@ -5,6 +5,8 @@ struct ProfileView: View {
     @State private var showScheduleEditor = false
     @State private var showExport         = false
     @State private var exportURL: URL?    = nil
+    @State private var exportError: String? = nil
+    @State private var isDangerZoneExpanded = false
 
     @State private var confirmAction: ResetAction? = nil
 
@@ -119,11 +121,9 @@ struct ProfileView: View {
                         sectionCard(title: "DATA") {
                             rowButton(icon: "square.and.arrow.up", color: .setflowAccent,
                                       title: "Export History",
-                                      subtitle: "Download all sessions as CSV") {
-                                if let url = ShareManager.csvFileURL(sessions: vm.sessionHistory) {
-                                    exportURL = url
-                                    showExport = true
-                                }
+                                      subtitle: vm.sessionHistory.isEmpty ? "No sessions to export yet" : "Share all sessions as a CSV file",
+                                      isEnabled: !vm.sessionHistory.isEmpty) {
+                                exportHistory()
                             }
                             Divider().background(Color.primary.opacity(0.07))
                             rowInfo(icon: "chart.bar.fill", color: .setflowAccent,
@@ -159,6 +159,14 @@ struct ProfileView: View {
             .sheet(isPresented: $showExport) {
                 if let url = exportURL { ShareSheet(items: [url]) }
             }
+            .alert("Export unavailable", isPresented: Binding(
+                get: { exportError != nil },
+                set: { if !$0 { exportError = nil } }
+            )) {
+                Button("OK", role: .cancel) { exportError = nil }
+            } message: {
+                Text(exportError ?? "Please try again.")
+            }
             .confirmationDialog(
                 confirmAction?.title ?? "",
                 isPresented: Binding(get: { confirmAction != nil }, set: { if !$0 { confirmAction = nil } }),
@@ -179,39 +187,54 @@ struct ProfileView: View {
     // MARK: - Danger Zone
 
     private var dangerZoneCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("DANGER ZONE")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.red.opacity(0.7))
-                .tracking(1)
-                .padding(.horizontal, 16)
-                .padding(.top, 14)
-                .padding(.bottom, 8)
-
-            dangerRow(title: "Reset Workout History", subtitle: "Deletes all logged sessions and streak") {
-                confirmAction = .history
+        DisclosureGroup(isExpanded: $isDangerZoneExpanded) {
+            VStack(spacing: 0) {
+                dangerRow(title: "Reset Workout History", subtitle: "Deletes all logged sessions and streak") {
+                    confirmAction = .history
+                }
+                Divider().background(Color.primary.opacity(0.07))
+                dangerRow(title: "Reset Body Metrics", subtitle: "Deletes all weight entries") {
+                    confirmAction = .bodyMetrics
+                }
+                Divider().background(Color.primary.opacity(0.07))
+                dangerRow(title: "Reset Programmes", subtitle: "Deletes all programmes") {
+                    confirmAction = .programmes
+                }
+                Divider().background(Color.primary.opacity(0.07))
+                dangerRow(title: "Reset Routines & Exercises", subtitle: "Deletes all routines and exercises") {
+                    confirmAction = .routinesAndExercises
+                }
+                Divider().background(Color.primary.opacity(0.07))
+                dangerRow(title: "Erase Everything", subtitle: "Full factory reset of LoggedIn on this device", isSevere: true) {
+                    confirmAction = .everything
+                }
+                .padding(.bottom, 4)
             }
-            Divider().background(Color.primary.opacity(0.07))
-            dangerRow(title: "Reset Body Metrics", subtitle: "Deletes all weight entries") {
-                confirmAction = .bodyMetrics
+            .padding(.top, 8)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundColor(.red.opacity(0.75))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Danger Zone").font(.subheadline.weight(.semibold)).foregroundColor(.primary)
+                    Text("Data reset and erase options").font(.caption).foregroundColor(.primary.opacity(0.45))
+                }
             }
-            Divider().background(Color.primary.opacity(0.07))
-            dangerRow(title: "Reset Programmes", subtitle: "Deletes all programmes") {
-                confirmAction = .programmes
-            }
-            Divider().background(Color.primary.opacity(0.07))
-            dangerRow(title: "Reset Routines & Exercises", subtitle: "Deletes all routines and exercises") {
-                confirmAction = .routinesAndExercises
-            }
-            Divider().background(Color.primary.opacity(0.07))
-            dangerRow(title: "Erase Everything", subtitle: "Full factory reset of LoggedIn on this device", isSevere: true) {
-                confirmAction = .everything
-            }
-            .padding(.bottom, 4)
         }
-        .background(Color.red.opacity(0.05))
+        .tint(.red.opacity(0.75))
+        .padding(16)
+        .background(Color.cardPrimary)
         .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.red.opacity(0.15), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.cardBorder, lineWidth: 1))
+    }
+
+    private func exportHistory() {
+        guard let url = ShareManager.csvFileURL(sessions: vm.sessionHistory) else {
+            exportError = "LoggedIn couldn't create the CSV file. Check available storage and try again."
+            return
+        }
+        exportURL = url
+        showExport = true
     }
 
     private func dangerRow(title: String, subtitle: String, isSevere: Bool = false, action: @escaping () -> Void) -> some View {
@@ -310,7 +333,7 @@ struct ProfileView: View {
         .padding(.horizontal)
     }
 
-    private func rowButton(icon: String, color: Color, title: String, subtitle: String, action: @escaping () -> Void) -> some View {
+    private func rowButton(icon: String, color: Color, title: String, subtitle: String, isEnabled: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
                 ZStack {
@@ -327,6 +350,8 @@ struct ProfileView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.55)
         .buttonStyle(.plain)
     }
 

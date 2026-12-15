@@ -94,6 +94,14 @@ The first CLI build failed while compiling the Watch app because Xcode's SwiftUI
 - Kept schedule, export, navigation, and reset actions and data behavior intact.
 - Validation: Swift syntax parsing and `git diff --check` passed. Full build and light/dark visual checks remain pending.
 
+## Follow-up bug fixes
+
+- Day rollover: widget readers now clear yesterday's `completedToday` and exercise checkmarks when the shared snapshot is from a prior calendar day. The app refreshes streak/widget data at midnight while active; foreground refresh continues to cover suspended time.
+- History sharing/export: CSV output quotes special characters, includes a session row even when an older record has no exercise details, writes to a unique temporary file, and reports export errors in Progress and You.
+- You: collapsed Danger Zone reset controls into a disclosure dropdown; History export explains when there are no sessions.
+- Workout exit: End Workout, the legacy back control/swipe, and the routine session close control all ask before leaving. Empty routine sessions are discarded only after confirmation; recorded progress is saved after confirmation.
+- Validation: `swiftc -frontend -parse` passed for the changed app and widget Swift files, and `git diff --check` passed. Full Xcode build and runtime checks remain pending.
+
 ## Important implementation context
 
 - `ExerciseListUI` resolves Home state in this order: resumable session, active programme day/rest day, scheduled exercises, repeat last routine, empty state.

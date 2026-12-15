@@ -5,6 +5,7 @@ struct WorkoutScreenUI: View {
     let exercise: Exercise
 
     @State private var pulseRing = false
+    @State private var showEndConfirm = false
 
     var body: some View {
         ZStack {
@@ -121,20 +122,26 @@ struct WorkoutScreenUI: View {
                     }
 
                     Button("End Workout") {
-                        vm.finishWorkout()
+                        showEndConfirm = true
                     }
-                    .foregroundColor(.red.opacity(0.9))
+                    .foregroundColor(.primary.opacity(0.6))
                 }
 
                 Spacer(minLength: 20)
             }
             .padding()
         }
+        .confirmationDialog("End Workout?", isPresented: $showEndConfirm, titleVisibility: .visible) {
+            Button("End Workout", role: .destructive) { vm.finishWorkout() }
+            Button("Keep Going", role: .cancel) { }
+        } message: {
+            Text("Are you sure you want to leave this workout?")
+        }
         .gesture(
             DragGesture()
                 .onEnded { value in
                     if value.translation.width > 80 && abs(value.translation.height) < 50 {
-                        vm.finishWorkout()
+                        showEndConfirm = true
                     }
                 }
         )
@@ -164,7 +171,7 @@ struct WorkoutScreenUI: View {
     private var topBar: some View {
         HStack {
             Button {
-                vm.finishWorkout()
+                showEndConfirm = true
             } label: {
                 Image(systemName: "chevron.left")
                     .font(.title3.weight(.semibold))

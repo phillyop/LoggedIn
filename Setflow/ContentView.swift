@@ -111,6 +111,19 @@ private struct AppRootView: View {
                 vm.handlePendingNotificationAction()
             }
         }
+        .task {
+            // Keep today's Home plan fresh if the app stays open across
+            // midnight. Foreground refresh above covers time spent suspended.
+            while !Task.isCancelled {
+                let calendar = Calendar.current
+                let startOfToday = calendar.startOfDay(for: Date())
+                guard let midnight = calendar.date(byAdding: .day, value: 1, to: startOfToday) else { return }
+                let delay = max(midnight.timeIntervalSinceNow, 1)
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                vm.refreshWidgetSnapshot()
+            }
+        }
     }
 
     private func styleTabBar() {

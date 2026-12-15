@@ -69,10 +69,10 @@ struct SessionScreenUI: View {
         }
         .animation(.spring(response: 0.38, dampingFraction: 0.82), value: vm.pendingSetLog != nil)
         .confirmationDialog("End Workout?", isPresented: $showEndConfirm, titleVisibility: .visible) {
-            Button("End & Save Progress", role: .destructive) { vm.endSessionEarly() }
+            Button(hasProgress ? "End & Save Progress" : "End Workout", role: .destructive) { confirmEndSession() }
             Button("Keep Going", role: .cancel) { }
         } message: {
-            Text("Your completed sets will be saved.")
+            Text(hasProgress ? "Your completed sets will be saved." : "This workout has no completed sets and won't be saved.")
         }
         .onChange(of: vm.restCountdown) { _, newValue in
             if newValue == 0 { pulse() }
@@ -88,11 +88,13 @@ struct SessionScreenUI: View {
     }
 
     private func handleCancelTap() {
+        showEndConfirm = true
+    }
+
+    private func confirmEndSession() {
         if hasProgress {
-            // Some work exists — treat like End Workout, ask and save
-            showEndConfirm = true
+            vm.endSessionEarly()
         } else {
-            // Nothing done at all — exit immediately, nothing to save or confirm
             vm.discardEmptySession()
         }
     }

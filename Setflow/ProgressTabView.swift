@@ -36,10 +36,7 @@ struct ProgressTabView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     if selectedSegment == .overview {
                         Button {
-                            if let url = ShareManager.csvFileURL(sessions: vm.sessionHistory) {
-                                exportURL = url
-                                showExport = true
-                            }
+                            exportHistory()
                         } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
@@ -51,11 +48,33 @@ struct ProgressTabView: View {
             .sheet(isPresented: $showExport) {
                 if let url = exportURL { ShareSheet(items: [url]) }
             }
+            .alert("Export unavailable", isPresented: Binding(
+                get: { exportError != nil },
+                set: { if !$0 { exportError = nil } }
+            )) {
+                Button("OK", role: .cancel) { exportError = nil }
+            } message: {
+                Text(exportError ?? "Please try again.")
+            }
         }
     }
 
     @State private var showExport  = false
     @State private var exportURL: URL? = nil
+    @State private var exportError: String? = nil
+
+    private func exportHistory() {
+        guard !vm.sessionHistory.isEmpty else {
+            exportError = "There are no workout sessions to export yet."
+            return
+        }
+        guard let url = ShareManager.csvFileURL(sessions: vm.sessionHistory) else {
+            exportError = "LoggedIn couldn't create the CSV file. Check available storage and try again."
+            return
+        }
+        exportURL = url
+        showExport = true
+    }
 
     private var segmentPicker: some View {
         HStack(spacing: 0) {
