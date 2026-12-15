@@ -64,14 +64,14 @@ struct ProfileView: View {
                             }
                             .buttonStyle(.plain)
                             Divider().background(Color.primary.opacity(0.07))
-                            rowButton(icon: "calendar.badge.checkmark", color: .purple,
+                            rowButton(icon: "calendar.badge.checkmark", color: .setflowRest,
                                       title: "Training Schedule",
                                       subtitle: scheduleSubtitle) {
                                 showScheduleEditor = true
                             }
                             Divider().background(Color.primary.opacity(0.07))
                             NavigationLink { BodyMetricsView(vm: vm) } label: {
-                                rowLink(icon: "scalemass.fill", color: .green,
+                                rowLink(icon: "scalemass.fill", color: .setflowSuccess,
                                         title: "Body Metrics",
                                         subtitle: bodyMetricsSubtitle)
                             }
@@ -117,7 +117,7 @@ struct ProfileView: View {
 
                         // Data section
                         sectionCard(title: "DATA") {
-                            rowButton(icon: "square.and.arrow.up", color: .green,
+                            rowButton(icon: "square.and.arrow.up", color: .setflowAccent,
                                       title: "Export History",
                                       subtitle: "Download all sessions as CSV") {
                                 if let url = ShareManager.csvFileURL(sessions: vm.sessionHistory) {
@@ -126,21 +126,21 @@ struct ProfileView: View {
                                 }
                             }
                             Divider().background(Color.primary.opacity(0.07))
-                            rowInfo(icon: "chart.bar.fill", color: .purple,
+                            rowInfo(icon: "chart.bar.fill", color: .setflowAccent,
                                     title: "Total Sessions",
                                     value: "\(vm.totalWorkouts)")
                             Divider().background(Color.primary.opacity(0.07))
-                            rowInfo(icon: "scalemass.fill", color: .blue,
+                            rowInfo(icon: "scalemass.fill", color: .setflowSuccess,
                                     title: "Total Volume",
                                     value: volStr(vm.totalVolumeLifted))
                         }
 
                         // App info
-                        sectionCard(title: "APP") {
+                        sectionCard(title: "ABOUT") {
                             rowInfo(icon: "info.circle.fill", color: .primary.opacity(0.4),
                                     title: "Version", value: appVersion)
                             Divider().background(Color.primary.opacity(0.07))
-                            rowInfo(icon: "swift", color: .orange,
+                            rowInfo(icon: "swift", color: .setflowRest,
                                     title: "Built with SwiftUI", value: "iOS 17+")
                         }
 
@@ -249,20 +249,39 @@ struct ProfileView: View {
     // MARK: - Summary Card
 
     private var summaryCard: some View {
-        HStack(spacing: 0) {
-            statCell("🔥", "\(vm.currentStreak)", "Streak")
-            Rectangle().fill(Color.primary.opacity(0.08)).frame(width: 1, height: 44)
-            statCell("🏋️", "\(vm.totalWorkouts)", "Sessions")
-            Rectangle().fill(Color.primary.opacity(0.08)).frame(width: 1, height: 44)
-            statCell("⚡️", "\(vm.longestStreak)", "Best Streak")
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Your journey")
+                    .font(.title3.weight(.bold))
+                    .foregroundColor(.primary)
+                Text(profileMessage)
+                    .font(.subheadline)
+                    .foregroundColor(.primary.opacity(0.55))
+            }
+
+            HStack(spacing: 0) {
+                statCell("flame.fill", "\(vm.currentStreak)", "Streak", .setflowRest)
+                Rectangle().fill(Color.primary.opacity(0.08)).frame(width: 1, height: 44)
+                statCell("figure.strengthtraining.traditional", "\(vm.totalWorkouts)", "Sessions", .setflowAccent)
+                Rectangle().fill(Color.primary.opacity(0.08)).frame(width: 1, height: 44)
+                statCell("bolt.fill", "\(vm.longestStreak)", "Best Streak", .setflowSuccess)
+            }
         }
-        .padding(.vertical, 16)
+        .padding(18)
         .setflowCard()
     }
 
-    private func statCell(_ emoji: String, _ value: String, _ label: String) -> some View {
+    private var profileMessage: String {
+        switch vm.totalWorkouts {
+        case 0: return "Your activity will show up here as you go."
+        case 1: return "One session down. Keep moving at your pace."
+        default: return "You’ve logged \(vm.totalWorkouts) sessions. Keep going at your pace."
+        }
+    }
+
+    private func statCell(_ icon: String, _ value: String, _ label: String, _ color: Color) -> some View {
         VStack(spacing: 4) {
-            Text(emoji).font(.title3)
+            Image(systemName: icon).font(.title3).foregroundColor(color)
             Text(value).font(.headline.bold()).foregroundColor(.primary)
             Text(label).font(.caption2).foregroundColor(.primary.opacity(0.45))
         }
