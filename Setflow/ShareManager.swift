@@ -18,9 +18,9 @@ struct SessionShareCard: View {
                 // Header
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("SETFLOW")
+                        Text("LOGGEDIN")
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(.blue.opacity(0.8))
+                            .foregroundColor(Color(red: 0.77, green: 0.84, blue: 0.42))
                             .tracking(3)
                         Text(summary.routineName)
                             .font(.system(size: 22, weight: .bold))
@@ -29,7 +29,7 @@ struct SessionShareCard: View {
                     Spacer()
                     ZStack {
                         Circle()
-                            .fill(Color.blue.opacity(0.18))
+                            .fill(Color(red: 0.77, green: 0.84, blue: 0.42).opacity(0.18))
                             .frame(width: 48, height: 48)
                         Image(systemName: summary.wasCompleted ? "trophy.fill" : "flag.fill")
                             .font(.system(size: 20, weight: .bold))
@@ -59,7 +59,7 @@ struct SessionShareCard: View {
                         HStack {
                             Circle()
                                 .fill(result.completedSets >= result.sets
-                                      ? Color.blue : Color.white.opacity(0.2))
+                                      ? Color(red: 0.77, green: 0.84, blue: 0.42) : Color.white.opacity(0.2))
                                 .frame(width: 5, height: 5)
                             Text(result.exerciseName)
                                 .font(.system(size: 12, weight: .medium))
@@ -71,7 +71,7 @@ struct SessionShareCard: View {
                             if result.totalVolume > 0 {
                                 Text("· \(volStr(result.totalVolume))")
                                     .font(.system(size: 11))
-                                    .foregroundColor(.blue.opacity(0.7))
+                                    .foregroundColor(Color(red: 0.77, green: 0.84, blue: 0.42).opacity(0.85))
                             }
                         }
                     }
@@ -82,7 +82,7 @@ struct SessionShareCard: View {
                     Text(Date().formatted(date: .abbreviated, time: .omitted))
                         .font(.caption2).foregroundColor(.white.opacity(0.3))
                     Spacer()
-                    Text("setflow.app")
+                    Text("loggedin.app")
                         .font(.caption2).foregroundColor(.white.opacity(0.3))
                 }
             }

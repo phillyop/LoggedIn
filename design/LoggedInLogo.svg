@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="260" viewBox="0 0 920 260" role="img" aria-labelledby="title desc">
+  <title id="title">LoggedIn Open Door logo</title>
+  <desc id="desc">An open doorway with a lime path leading forward, paired with the LoggedIn wordmark.</desc>
+  <g transform="translate(26 20)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 210V92a96 96 0 0 1 192 0v118" stroke="#20382C" stroke-width="20"/>
+    <path d="M118 210v-55c0-40 31-72 72-72h29" stroke="#A9BD4D" stroke-width="20"/>
+    <path d="m199 49 32 34-32 34" stroke="#A9BD4D" stroke-width="20"/>
+  </g>
+  <text x="300" y="165" fill="#20382C" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif" font-size="104" font-weight="700" letter-spacing="-4">LoggedIn</text>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="title desc">
+  <title id="title">LoggedIn logo directions</title>
+  <desc id="desc">Three preliminary logo concepts for LoggedIn, a welcoming fitness habit app.</desc>
+  <rect width="1600" height="1050" fill="#F2F1E9"/>
+  <text x="100" y="102" fill="#20382C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="48" font-weight="700">LoggedIn · Logo directions</text>
+  <text x="100" y="150" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="23">Three routes built around showing up, getting started, and steady progress.</text>
+
+  <!-- Concept 1 -->
+  <g transform="translate(90 210)">
+    <rect width="450" height="710" rx="30" fill="#FFFFFF"/>
+    <rect x="34" y="34" width="382" height="352" rx="24" fill="#20382C"/>
+    <rect x="162" y="100" width="126" height="190" rx="60" fill="none" stroke="#F2F1E9" stroke-width="17"/>
+    <path d="M225 275V190c0-27 22-49 49-49h33" fill="none" stroke="#C5D66B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="308" cy="141" r="12" fill="#C5D66B"/>
+    <text x="225" y="337" fill="#F2F1E9" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="600">START WHERE YOU ARE</text>
+    <text x="38" y="446" fill="#20382C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="31" font-weight="700">01 · The Open Door</text>
+    <text x="38" y="492" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">A welcoming entry and a path forward.</text>
+    <text x="38" y="522" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">Signals beginner-friendly progress without</text>
+    <text x="38" y="552" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">looking like a gym equipment brand.</text>
+    <g transform="translate(38 606)">
+      <path d="M3 32h29V4h25" fill="none" stroke="#20382C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="59" cy="4" r="6" fill="#A9BD4D"/>
+      <text x="82" y="40" fill="#20382C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700">LoggedIn</text>
+    </g>
+    <text x="38" y="686" fill="#89948A" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="17">MARK + WORDMARK</text>
+  </g>
+
+  <!-- Concept 2 -->
+  <g transform="translate(575 210)">
+    <rect width="450" height="710" rx="30" fill="#FFFFFF"/>
+    <rect x="34" y="34" width="382" height="352" rx="24" fill="#20382C"/>
+    <path d="M273 111a91 91 0 1 0 34 94" fill="none" stroke="#F2F1E9" stroke-width="18" stroke-linecap="round"/>
+    <path d="M300 163l12 43-44-2" fill="none" stroke="#C5D66B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M163 205l38 39 75-91" fill="none" stroke="#C5D66B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="225" y="337" fill="#F2F1E9" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="600">SHOW UP AGAIN</text>
+    <text x="38" y="446" fill="#20382C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="31" font-weight="700">02 · The Habit Loop</text>
+    <text x="38" y="492" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">An open loop and check mark express</text>
+    <text x="38" y="522" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">consistency as a return, not a perfect</text>
+    <text x="38" y="552" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">streak. Best fit for the habit-first promise.</text>
+    <g transform="translate(38 606)">
+      <path d="M48 7a25 25 0 1 0 10 27" fill="none" stroke="#20382C" stroke-width="7" stroke-linecap="round"/>
+      <path d="M56 23l5 12-13-1" fill="none" stroke="#A9BD4D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="82" y="40" fill="#20382C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700">LoggedIn</text>
+    </g>
+    <text x="38" y="686" fill="#89948A" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="17">MARK + WORDMARK</text>
+  </g>
+
+  <!-- Concept 3 -->
+  <g transform="translate(1060 210)">
+    <rect width="450" height="710" rx="30" fill="#FFFFFF"/>
+    <rect x="34" y="34" width="382" height="352" rx="24" fill="#20382C"/>
+    <path d="M147 268V136a35 35 0 0 1 70 0v132M217 268V173a35 35 0 0 1 70 0v95" fill="none" stroke="#F2F1E9" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M147 268h140" fill="none" stroke="#C5D66B" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="217" cy="136" r="10" fill="#C5D66B"/>
+    <text x="225" y="337" fill="#F2F1E9" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="600">SMALL STEPS ADD UP</text>
+    <text x="38" y="446" fill="#20382C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="31" font-weight="700">03 · The Progress Monogram</text>
+    <text x="38" y="492" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">A custom “LI” built from rising forms.</text>
+    <text x="38" y="522" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">Compact and app-icon friendly, with a</text>
+    <text x="38" y="552" fill="#69766C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="20">clear sense of steady improvement.</text>
+    <g transform="translate(38 606)">
+      <path d="M5 37V8h13v29h18V20h13v17h18" fill="none" stroke="#20382C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 37h62" fill="none" stroke="#A9BD4D" stroke-width="6" stroke-linecap="round"/>
+      <text x="82" y="40" fill="#20382C" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700">LoggedIn</text>
+    </g>
+    <text x="38" y="686" fill="#89948A" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="17">MARK + WORDMARK</text>
+  </g>
+
+  <text x="100" y="995" fill="#89948A" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="17">Concept exploration only · No existing app assets changed · Colors shown: forest green, lime, warm neutral</text>
+</svg>
