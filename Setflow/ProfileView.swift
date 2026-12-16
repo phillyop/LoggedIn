@@ -144,6 +144,15 @@ struct ProfileView: View {
                                     title: "Built with SwiftUI", value: "iOS 17+")
                         }
 
+                        sectionCard(title: "HELP") {
+                            NavigationLink { HelpView() } label: {
+                                rowLink(icon: "questionmark.circle.fill", color: .setflowAccent,
+                                        title: "How to use LoggedIn",
+                                        subtitle: "Workouts, programmes, schedules, and more")
+                            }
+                            .buttonStyle(.plain)
+                        }
+
                         // Danger zone
                         dangerZoneCard
                             .padding(.horizontal)
@@ -404,7 +413,7 @@ struct ProfileView: View {
 
     private var scheduleSubtitle: String {
         let s = vm.trainingSchedule
-        guard s.isEnabled, !s.scheduledWeekdays.isEmpty else { return "Every day (tap to customise)" }
+        guard s.isEnabled, !s.scheduledWeekdays.isEmpty else { return "Default days (tap to customise)" }
         let names = s.scheduledWeekdays.sorted().compactMap { day in
             TrainingSchedule.weekdayLabels.first(where: { $0.0 == day })?.1
         }

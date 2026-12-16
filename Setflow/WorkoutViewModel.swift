@@ -520,7 +520,7 @@ final class WorkoutViewModel {
 
     // User taps "Complete Set" — rest starts immediately, log sheet appears during rest
     func completeSessionSet() {
-        guard let ex = currentRoutineExercise else { return }
+        guard pendingSetLog == nil, let ex = currentRoutineExercise else { return }
 
         // Build the pre-filled log
         let last = lastSetLog(for: ex.exerciseID, setNumber: currentSet)
@@ -534,7 +534,7 @@ final class WorkoutViewModel {
 
         if currentSet >= ex.sets {
             // Last set — no rest, go straight to exercise completion
-            // Sheet appears briefly for logging then auto-advances
+            // Keep the log open until the user confirms it.
             isFinishingLastSet = true
         } else {
             // Mid-session set — start rest immediately, sheet overlays the timer
@@ -546,26 +546,27 @@ final class WorkoutViewModel {
     // Called when user confirms the set log sheet
     func confirmSetLog(_ log: SetLog) {
         guard let ex = currentRoutineExercise else { return }
+        let restIsStillRunning = isResting
         currentSetLogs.append(log)
         pendingSetLog    = nil
         isFinishingLastSet = false
 
         Haptics.setConfirmed()
 
-        if currentSet > ex.sets || (currentSet == ex.sets && !isResting) {
+        if restIsStillRunning {
+            // The rest timer advances to the next set when it ends.
+            return
+        }
+
+        if currentSet >= ex.sets {
             // Last set confirmed — wrap up exercise
             finishCurrentExercise(ex: ex)
+        } else {
+            // Rest already ended while the user was logging; only advance now
+            // that the set has been explicitly confirmed.
+            currentSet += 1
+            writeWatchState()
         }
-        // If resting, the timer runs out normally and advances the set
-    }
-
-    // Auto-confirm with prefilled values when rest ends (user didn't interact with sheet)
-    private func autoConfirmPendingLog() {
-        guard let log = pendingSetLog, let ex = currentRoutineExercise else { return }
-        currentSetLogs.append(log)
-        pendingSetLog = nil
-        // Set has already been incremented by the rest timer — nothing else to do
-        _ = ex // suppress warning
     }
 
     private func finishCurrentExercise(ex: RoutineExercise) {
@@ -647,8 +648,8 @@ final class WorkoutViewModel {
         isFinishingLastSet = false
 
         // Record whatever progress exists for the exercise currently in progress.
-        // currentSetLogs already reflects every confirmed/auto-confirmed set —
-        // no need to fabricate data for sets that were never actually logged.
+        // currentSetLogs reflects confirmed sets; a still-open log represents
+        // the just-completed set and is captured when the user confirms exit.
         if let ex = currentRoutineExercise, !currentSetLogs.isEmpty {
             recordExerciseResult(ex, logs: currentSetLogs)
         }
@@ -783,8 +784,11 @@ final class WorkoutViewModel {
 
             if let self, !Task.isCancelled, self.restCountdown == 0 {
                 self.isResting  = false
-                self.currentSet += 1
-                self.autoConfirmPendingLog()   // auto-confirm any unconfirmed set log
+                if self.pendingSetLog == nil {
+                    self.currentSet += 1
+                }
+                // If the log is still open, hold the completed set here. The
+                // user can finish logging at their own pace before advancing.
                 Haptics.restEnded()
                 SoundManager.playCompletion()
                 self.endLiveActivity()
@@ -1257,14 +1261,16 @@ final class WorkoutViewModel {
             timerTask = nil
             isResting     = false
             restCountdown = 0
-            currentSet   += 1
-            autoConfirmPendingLog()
+            if pendingSetLog == nil {
+                currentSet += 1
+            }
+            // The set log remains open after rest ends until explicitly confirmed.
             endLiveActivity()
             writeWatchState()
             Haptics.light()
 
         case .completeSet:
-            guard isSessionActive, !isResting, !isFinishingExercise else { return }
+            guard isSessionActive, !isResting, pendingSetLog == nil, !isFinishingExercise else { return }
             completeSessionSet()
 
         case .endWorkout:

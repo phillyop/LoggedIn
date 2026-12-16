@@ -373,7 +373,7 @@ struct InlineSetLogView: View {
                     }
                     Text(isLastSet
                          ? "Last set — log to finish this exercise"
-                         : "Log while you rest")
+                         : vm.isResting ? "Log while you rest" : "Rest complete — log to continue")
                         .font(.caption)
                         .foregroundColor(isLastSet ? .setflowSuccess.opacity(0.9) : .primary.opacity(0.5))
                 }

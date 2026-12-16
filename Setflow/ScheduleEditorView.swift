@@ -59,10 +59,10 @@ struct ScheduleEditorView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Programme-Aware Streaks")
+                    Text("Use My Training Days for Streaks")
                         .font(.headline)
                         .foregroundColor(.primary)
-                    Text("Rest days won't break your streak.")
+                    Text("Your planned rest days won't break your streak.")
                         .font(.subheadline)
                         .foregroundColor(.primary.opacity(0.55))
                 }
@@ -72,7 +72,7 @@ struct ScheduleEditorView: View {
             }
 
             if !isEnabled {
-                Text("When off, your streak requires a workout every single day.")
+                Text("When off, LoggedIn uses its default: Monday–Saturday are training days, and Sunday is a rest day.")
                     .font(.caption)
                     .foregroundColor(.primary.opacity(0.4))
                     .padding(.top, 2)

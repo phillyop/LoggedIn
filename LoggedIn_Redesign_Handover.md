@@ -102,6 +102,13 @@ The first CLI build failed while compiling the Watch app because Xcode's SwiftUI
 - Workout exit: End Workout, the legacy back control/swipe, and the routine session close control all ask before leaving. Empty routine sessions are discarded only after confirmation; recorded progress is saved after confirmation.
 - Validation: `swiftc -frontend -parse` passed for the changed app and widget Swift files, and `git diff --check` passed. Full Xcode build and runtime checks remain pending.
 
+## Help guide
+
+- Added searchable, expandable guidance under You → Help for workouts, exercise/routine setup, Programmes, Training Schedule versus exercise reminders, session controls, Quick Win, Progress/History, Body Metrics, and Apple integrations.
+- Added a plain-language set logging explainer covering actual versus planned sets, reps, the Miss marker, and optional 1–10 RPE ratings, including how to log accurately and how RPE is currently used in history.
+- Set logging now stays open if the rest countdown finishes before the user enters reps/RPE. The next set advances only after the current log is confirmed; Siri's skip-rest path respects an open log too.
+- Clarified the Training Schedule's true default in the editor: Monday–Saturday are training days and Sunday is a rest day. Programme precedence and post-completion fallback are documented in the guide.
+
 ## Important implementation context
 
 - `ExerciseListUI` resolves Home state in this order: resumable session, active programme day/rest day, scheduled exercises, repeat last routine, empty state.
