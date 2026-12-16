@@ -19,7 +19,12 @@ final class WorkoutViewModel {
 
     // MARK: - Programmes
     var programmes: [TrainingProgramme] = []
-    var activeProgramme: TrainingProgramme? { programmes.first(where: { $0.isActive }) }
+    /// The active programme only governs the current day while its date range
+    /// is in progress. After it ends, Home and streak logic fall back to the
+    /// user's exercise reminders and Training Schedule.
+    var activeProgramme: TrainingProgramme? {
+        programmes.first(where: { $0.isActive && $0.currentPosition() != nil })
+    }
 
     // MARK: - Body Metrics
     var bodyMetrics: [BodyMetric] = []

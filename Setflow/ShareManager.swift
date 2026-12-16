@@ -89,7 +89,6 @@ struct SessionShareCard: View {
             .padding(22)
         }
         .frame(width: 370, height: 300)
-        .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 
     private func statCell(value: String, label: String) -> some View {

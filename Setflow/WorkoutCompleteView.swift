@@ -3,6 +3,7 @@ import SwiftUI
 struct WorkoutCompleteView: View {
     var vm: WorkoutViewModel
     let summary: WorkoutSummary
+    let onViewHistory: () -> Void
 
     var body: some View {
         ZStack {
@@ -77,9 +78,7 @@ struct WorkoutCompleteView: View {
                 }
                 .buttonStyle(.plain)
 
-                NavigationLink {
-                    HistoryView(vm: vm)
-                } label: {
+                Button(action: onViewHistory) {
                     Text("View History")
                         .font(.headline)
                         .foregroundColor(.primary.opacity(0.85))

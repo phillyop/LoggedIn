@@ -34,6 +34,7 @@ private struct AppRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
     @State private var selectedTab: AppTab = .home
+    @State private var progressSegment: ProgressTabView.ProgressSegment = .overview
 
     enum AppTab { case home, explore, progress, profile }
 
@@ -49,7 +50,7 @@ private struct AppRootView: View {
                     .tabItem { Label("Explore", systemImage: "safari") }
                     .tag(AppTab.explore)
 
-                ProgressTabView(vm: vm)
+                ProgressTabView(vm: vm, selectedSegment: $progressSegment)
                     .tabItem { Label("Progress", systemImage: "chart.line.uptrend.xyaxis") }
                     .tag(AppTab.progress)
 
@@ -82,7 +83,11 @@ private struct AppRootView: View {
                     .zIndex(5)
 
             } else if let summary = vm.workoutSummary {
-                WorkoutCompleteView(vm: vm, summary: summary)
+                WorkoutCompleteView(vm: vm, summary: summary) {
+                    vm.clearWorkoutSummary()
+                    progressSegment = .history
+                    selectedTab = .progress
+                }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .zIndex(5)
 

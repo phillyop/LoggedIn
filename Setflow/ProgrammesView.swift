@@ -92,10 +92,10 @@ struct ProgrammesView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Day \(elapsed + 1) of \(total)")
+                        Text(programme.hasEnded ? "Programme complete" : "Day \(elapsed + 1) of \(total)")
                             .font(.caption.weight(.semibold)).foregroundColor(.primary.opacity(0.6))
                         Spacer()
-                        Text("\(Int(progress * 100))% complete")
+                        Text(programme.hasEnded ? "100% complete" : "\(Int(progress * 100))% complete")
                             .font(.caption).foregroundColor(.setflowAccent.opacity(0.8))
                     }
                     GeometryReader { geo in
@@ -146,7 +146,10 @@ struct ProgrammesView: View {
     // MARK: - Programme Card
 
     private func programmeCard(_ programme: TrainingProgramme) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let isCurrentProgramme = vm.activeProgramme?.id == programme.id
+        let isCompletedProgramme = programme.isActive && programme.hasEnded
+
+        return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(programme.name)
@@ -161,17 +164,23 @@ struct ProgrammesView: View {
                     .font(.caption).foregroundColor(.primary.opacity(0.5))
                 }
                 Spacer()
-                if programme.isActive {
+                if isCurrentProgramme {
                     Text("ACTIVE")
                         .font(.caption2.weight(.bold)).foregroundColor(.setflowAccent)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Color.setflowAccent.opacity(0.15))
                         .clipShape(Capsule())
+                } else if isCompletedProgramme {
+                    Text("COMPLETED")
+                        .font(.caption2.weight(.bold)).foregroundColor(.setflowSuccess)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Color.setflowSuccess.opacity(0.15))
+                        .clipShape(Capsule())
                 }
             }
 
             HStack(spacing: 8) {
-                if programme.isActive {
+                if isCurrentProgramme {
                     Button("Deactivate") {
                         vm.deactivateProgramme()
                     }
@@ -181,7 +190,7 @@ struct ProgrammesView: View {
                     .background(Color.red.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 } else {
-                    Button("Start Programme") {
+                    Button(isCompletedProgramme ? "Restart Programme" : "Start Programme") {
                         vm.activateProgramme(programme)
                     }
                     .font(.subheadline.weight(.semibold)).foregroundColor(.white)

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ProgressTabView: View {
     var vm: WorkoutViewModel
-    @State private var selectedSegment: ProgressSegment = .overview
+    @Binding var selectedSegment: ProgressSegment
 
     enum ProgressSegment: String, CaseIterable {
         case overview  = "Overview"

@@ -66,17 +66,30 @@ final class TrainingProgramme {
 
     // MARK: - Current day calculation
 
-    /// Returns the current week index (0-based) and day index (0-based, 0=Mon)
+    /// Returns the current week index (0-based) and day index (0-based, 0=Mon).
+    /// Returns nil before the programme starts or after its final day.
     func currentPosition() -> (weekIndex: Int, dayIndex: Int)? {
         guard let start = startedAt, !weeks.isEmpty else { return nil }
         let cal          = Calendar.current
         let daysSinceStart = cal.dateComponents([.day], from: cal.startOfDay(for: start),
                                                  to: cal.startOfDay(for: Date())).day ?? 0
-        let weekIndex    = min(daysSinceStart / 7, weeks.count - 1)
+        guard daysSinceStart >= 0 else { return nil }
+        let weekIndex    = daysSinceStart / 7
+        guard weekIndex < weeks.count else { return nil }
         let rawWeekday   = cal.component(.weekday, from: Date()) // 1=Sun…7=Sat
         // Convert to Mon=0 … Sun=6
         let dayIndex     = (rawWeekday + 5) % 7
         return (weekIndex, dayIndex)
+    }
+
+    var hasEnded: Bool {
+        guard let start = startedAt, !weeks.isEmpty else { return false }
+        let daysSinceStart = Calendar.current.dateComponents(
+            [.day],
+            from: Calendar.current.startOfDay(for: start),
+            to: Calendar.current.startOfDay(for: Date())
+        ).day ?? 0
+        return daysSinceStart >= weeks.count * 7
     }
 
     /// Today's programme day, if a programme is active and started
